@@ -5,6 +5,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Candy Trail · Halloween phonics walk</title>
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" type="image/png" sizes="96x96" href="/favicon-96.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Chewy&family=IBM+Plex+Sans+Thai:wght@400;500;600&display=swap" rel="stylesheet">
@@ -652,8 +656,9 @@ function menu(){
 function bindMenu(redraw){
   $$('[data-tg]').forEach(b=>b.onchange=()=>{prefs[b.dataset.tg]=b.checked;store.set('bem_ct_prefs',prefs);applyPrefs();if(redraw)redraw();});
 }
+const cw=n=>n===1?'candy':'candies';
 const totalCandy=()=>Object.values(save.album).reduce((a,c)=>a+c.n,0);
-const jarBtn=()=>`<button class="jarbtn" id="jarbtn" aria-label="Open candy jar, ${totalCandy()} candies">${candySVG('gum',30)}<span>Candy jar · ${totalCandy()}</span></button>`;
+const jarBtn=()=>`<button class="jarbtn" id="jarbtn" aria-label="Open candy jar, ${totalCandy()} ${cw(totalCandy())}">${candySVG('gum',30)}<span>Candy jar · ${totalCandy()}</span></button>`;
 function addAlbum(id,gold){
   const a=save.album[id]||(save.album[id]={n:0,gold:false});
   a.n++;if(gold)a.gold=true;persist();
@@ -722,7 +727,7 @@ function album(){
   const kinds=CANDY.filter(c=>save.album[c.id]).length;
   app.innerHTML=`<div class="wrap"><div class="bar"><button class="link" id="back">${I.back} Trail</button>${menu()}</div>
   <div class="sh" style="margin-top:.8rem">Your collection</div><h1 class="disp pagetitle">Candy Jar</h1>
-  <p>${totalCandy()} candies collected · ${kinds} of ${CANDY.length} kinds found. Every trail has its own special treat at the haunted-house door. Finish without a single wrong turn to win it in gold.</p>
+  <p>${totalCandy()} ${cw(totalCandy())} collected · ${kinds} of ${CANDY.length} kinds found. Every trail has its own special treat at the haunted-house door. Finish without a single wrong turn to win it in gold.</p>
   <div class="albumgrid">${CANDY.map(c=>{const a=save.album[c.id];return `<div class="cslot${a?'':' off'}">${a?`<span class="cnt">×${a.n}</span>`:''}${a&&a.gold?'<span class="gd">GOLD</span>':''}${candySVG(c.id,76)}<b>${a?c.name:'Not found yet'}</b><small>${c.lv!==undefined?`Treat at the end of “${LEVELS[c.lv].name}”`:c.hint}</small></div>`}).join('')}</div></div>`;
   bindMenu(album);
   $('#back').onclick=trail;
@@ -772,7 +777,7 @@ function hud(){
   return `<div class="bar"><button class="link" id="back">${I.back} Trail</button>${menu()}</div>
   <div class="hud"><div class="lvname">${LEVELS[S.ui].name}<small>Unit ${u.n} · ${u.combos}</small></div>
   <div class="pips" role="img" aria-label="Stop ${Math.min(S.i+1,S.enc.length)} of ${S.enc.length}, then the door">${pips}</div>
-  <div class="jar" id="jar" aria-label="${S.candies.length} candies this trail">${candySVG('gum',26)}<b id="jarn">${S.candies.length}</b></div></div>`;
+  <div class="jar" id="jar" aria-label="${S.candies.length} ${cw(S.candies.length)} this trail">${candySVG('gum',26)}<b id="jarn">${S.candies.length}</b></div></div>`;
 }
 
 /* ---- scene ---- */
@@ -879,7 +884,7 @@ function successPanel(e,n){
   if(e.type==='cloze')note=`${e.full}<br>${note}`;
   if(e.type==='fill'){const b=blankInfo(e.wd);note=`${e.wd.w} = ${b.pre?b.pre+' + ':''}<b>${b.mid}</b>${b.post?' + '+b.post:''}. ${note}`}
   $('#msg').textContent='';
-  $('#fbbox').innerHTML=`<div class="fb">${I.check}<div><strong>${e.fails?'You made it!':'Right!'} +${n} candy${n>1?'ies':''}</strong><p>${note}</p></div><button class="btn primary" id="nxt">${last?'Walk to the door':'Keep walking'} ${I.next}</button></div>`;
+  $('#fbbox').innerHTML=`<div class="fb">${I.check}<div><strong>${e.fails?'You made it!':'Right!'} +${n} ${cw(n)}</strong><p>${note}</p></div><button class="btn primary" id="nxt">${last?'Walk to the door':'Keep walking'} ${I.next}</button></div>`;
   const b=$('#nxt');b.onclick=advance;b.focus({preventScroll:true});
   b.scrollIntoView({block:'nearest',behavior:reduced()?'auto':'smooth'});
   S.keys=null;
@@ -989,7 +994,7 @@ function showDoor(){
   S.busy=false;S.mood='cheer';
   app.innerHTML=`<div class="wrap">${hud()}<div class="play"><div class="scene" id="scene"><svg class="sc" viewBox="0 0 360 420" role="img" aria-label="The haunted house door at the end of the trail">${doorSVG(S.ui)}${heroSVG(180,398)}</svg></div>
   <div class="panel"><p class="ask">You made it to the end of the trail!</p><h2 class="disp" style="font-size:2rem;color:var(--orange-d);margin-bottom:.4rem">Knock, knock…</h2>
-  <p>You collected <b>${S.candies.length}</b> candies on the way. Someone is waiting behind this door with a special treat.</p>
+  <p>You collected <b>${S.candies.length}</b> ${cw(S.candies.length)} on the way. Someone is waiting behind this door with a special treat.</p>
   <div style="margin-top:1rem"><button class="btn primary" id="knock">Knock on the door</button></div></div></div></div>`;
   bindMenu();$('#back').onclick=leave;
   $('#knock').onclick=async()=>{
