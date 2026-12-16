@@ -948,7 +948,6 @@ main { max-width: 1180px; margin: 0 auto; padding: 1.4rem 1rem 2rem; }
 #bemink .bk-launch:hover { transform: translate(-1px, -1px); box-shadow: 5px 5px 0 var(--k-ink); }
 #bemink .bk-launch:active { transform: translate(3px, 3px); box-shadow: 1px 1px 0 var(--k-ink); }
 #bemink .bk-launch svg { width: 26px; height: 26px; flex: none; }
-#bemink .bk-launch .bk-count { min-width: 22px; height: 22px; padding: 0 5px; background: var(--k-ink); color: var(--k-paper); font-size: 12px; display: grid; place-items: center; }
 #bemink.on .bk-launch { display: none; }
 
 /* toolbar */
@@ -977,6 +976,7 @@ main { max-width: 1180px; margin: 0 auto; padding: 1.4rem 1rem 2rem; }
 #bemink .bk-fly h6 + .bk-row { margin-bottom: 10px; }
 #bemink .bk-fly .bk-row:last-child { margin-bottom: 0; }
 #bemink .bk-row { display: flex; gap: 6px; flex-wrap: wrap; }
+#bemink .bk-row.bk-pal { display: grid; grid-template-columns: repeat(7, 40px); }
 #bemink .bk-c { width: 40px; height: 40px; border: 2px solid var(--k-ink); padding: 0; cursor: pointer; }
 #bemink .bk-c[aria-pressed="true"] { box-shadow: 0 0 0 3px var(--k-paper), 0 0 0 5px var(--k-ink); }
 #bemink .bk-o { min-width: 48px; height: 44px; padding: 0 8px; border: 2px solid var(--k-ink); background: var(--k-paper); color: var(--k-ink); display: grid; place-items: center; cursor: pointer; font-weight: 700; font-size: 12px; line-height: 1; font-family: inherit; }
@@ -988,6 +988,7 @@ main { max-width: 1180px; margin: 0 auto; padding: 1.4rem 1rem 2rem; }
 #bemink .bk-text { position: fixed; z-index: 2147483001; min-width: 60px; padding: 2px 4px; margin: 0; border: 2px dashed var(--k-ink); background: rgba(255, 253, 248, .85); font-weight: 800; line-height: 1.15; outline: none; white-space: pre; resize: none; overflow: hidden; font-family: inherit; }
 #bemink .bk-toast { position: fixed; left: 50%; bottom: 22px; z-index: 2147483005; transform: translateX(-50%); background: var(--k-ink); color: var(--k-paper); padding: 10px 16px; font-weight: 700; font-size: 14px; line-height: 1.3; font-family: inherit; border: 2px solid var(--k-paper); box-shadow: 4px 4px 0 var(--k-hi); pointer-events: none; opacity: 0; transition: opacity .2s; max-width: calc(100vw - 30px); text-align: center; }
 #bemink .bk-toast.show { opacity: 1; }
+@media (max-width: 400px) { #bemink .bk-row.bk-pal { grid-template-columns: repeat(7, 34px); } #bemink .bk-c { width: 34px; height: 34px; } }
 @media (max-width: 560px) { #bemink .bk-b { width: 46px; min-height: 50px; font-size: 9.5px; } #bemink .bk-b svg { width: 22px; height: 22px; } #bemink .bk-launch { height: 48px; } #bemink .bk-launch span.bk-lbl { display: none; } }
 @media print { #bemink { display: none !important; } }
 </style>
@@ -998,7 +999,7 @@ main { max-width: 1180px; margin: 0 auto; padding: 1.4rem 1rem 2rem; }
   if (window.__bemInk) return;
   var root = document.getElementById('bemink');
   var KEY = 'bemink:v1';
-  var COLORS = [['Red', '#D7372B'], ['Blue', '#1C5FAF'], ['Yellow', '#F2B705'], ['Green', '#1D7A45'], ['Black', '#1B1B1F'], ['White', '#FFFFFF']];
+  var COLORS = [['Red', '#D7372B'], ['Orange', '#F2701F'], ['Yellow', '#F2B705'], ['Lime', '#7CC242'], ['Green', '#1D7A45'], ['Teal', '#0E9C9A'], ['Sky blue', '#3FA9F5'], ['Blue', '#1C5FAF'], ['Purple', '#7B3FB8'], ['Pink', '#E4467C'], ['Brown', '#8A5A2B'], ['Gray', '#8C8A85'], ['Black', '#1B1B1F'], ['White', '#FFFFFF']];
   var SIZES = [['Thin', 3], ['Medium', 6], ['Thick', 11]];
   var SHAPES = ['line', 'arrow', 'box', 'oval'];
   var STAMPS = ['tick', 'cross', 'star', 'q'];
@@ -1042,7 +1043,7 @@ main { max-width: 1180px; margin: 0 auto; padding: 1.4rem 1rem 2rem; }
   root.innerHTML =
     '<canvas class="bk-layer bk-base" aria-hidden="true"></canvas>' +
     '<canvas class="bk-layer bk-live" aria-label="Drawing layer"></canvas>' +
-    '<button type="button" class="bk-launch" data-act="open" title="Draw on the screen" aria-label="Open the screen pen">' + IC.pen + '<span class="bk-lbl">Annotate</span><span class="bk-count bk-hidden"></span></button>' +
+    '<button type="button" class="bk-launch" data-act="open" title="Draw on the screen" aria-label="Open the screen pen">' + IC.pen + '<span class="bk-lbl">Annotate</span></button>' +
     '<div class="bk-bar" role="toolbar" aria-label="Annotate tools">' +
       '<div class="bk-grip" title="Drag to move" aria-hidden="true"><i></i></div>' +
       '<div class="bk-btns">' +
@@ -1052,10 +1053,10 @@ main { max-width: 1180px; margin: 0 auto; padding: 1.4rem 1rem 2rem; }
         '<span class="bk-sep"></span>' +
         btn('undo', 'Undo', IC.undo, ' (Ctrl+Z)') + btn('redo', 'Redo', IC.redo, ' (Ctrl+Y)') + btn('clear', 'Clear', IC.clear) +
         '<span class="bk-sep"></span>' +
-        '<button type="button" class="bk-b bk-close" data-act="close" title="Close the pen (marks are kept)" aria-label="Close the pen">' + IC.close + '<span>Close</span></button>' +
+        '<button type="button" class="bk-b bk-close" data-act="close" title="Close the pen and wipe the screen" aria-label="Close the pen">' + IC.close + '<span>Close</span></button>' +
       '</div>' +
     '</div>' +
-    '<div class="bk-fly" data-fly="color" role="dialog" aria-label="Color and size"><h6>Color</h6><div class="bk-row">' +
+    '<div class="bk-fly" data-fly="color" role="dialog" aria-label="Color and size"><h6>Color</h6><div class="bk-row bk-pal">' +
       COLORS.map(function (c) { return '<button type="button" class="bk-c" data-color="' + c[1] + '" style="background:' + c[1] + '" title="' + c[0] + '" aria-label="' + c[0] + '"></button>'; }).join('') +
       '</div><h6>Size</h6><div class="bk-row">' +
       SIZES.map(function (s, i) { var d = [6, 11, 17][i]; return '<button type="button" class="bk-o" data-size="' + s[1] + '" title="' + s[0] + '" aria-label="' + s[0] + '"><i class="bk-dot" style="width:' + d + 'px;height:' + d + 'px"></i></button>'; }).join('') +
@@ -1284,6 +1285,7 @@ main { max-width: 1180px; margin: 0 auto; padding: 1.4rem 1rem 2rem; }
   live.addEventListener('touchmove', function (e) { if (st.on && st.tool !== 'mouse') e.preventDefault(); }, { passive: false });
   window.addEventListener('scroll', queueRedraw, { passive: true });
   window.addEventListener('resize', resize);
+  window.addEventListener('pagehide', function () { ops = []; undoS = []; redoS = []; });
 
   // ── text tool
   var ta = null;
@@ -1323,18 +1325,16 @@ main { max-width: 1180px; margin: 0 auto; padding: 1.4rem 1rem 2rem; }
     root.querySelectorAll('[data-size]').forEach(function (b) { b.setAttribute('aria-pressed', +b.dataset.size === st.size); });
     root.querySelectorAll('[data-shape]').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.shape === st.shape); });
     root.querySelectorAll('[data-stamp]').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.stamp === st.stamp); });
-    var cnt = $('.bk-count'); cnt.textContent = ops.length; cnt.classList.toggle('bk-hidden', !ops.length);
-    launch.title = ops.length ? 'Open the screen pen (your marks are kept)' : 'Draw on the screen';
   }
   var tt = 0;
   function say(msg) { toast.textContent = msg; toast.classList.add('show'); clearTimeout(tt); tt = setTimeout(function () { toast.classList.remove('show'); }, 2200); }
   function setTool(t) {
     commitText();
     st.tool = t; ring = null; drawLive(); syncUI();
-    if (t === 'mouse') say('Mouse: click and scroll the page. Your marks stay.');
+    if (t === 'mouse') say('Mouse: click and scroll the page. Your marks stay until you close the pen.');
   }
   function openInk() { if (st.on) return; st.on = true; if (st.tool === 'mouse') st.tool = 'pen'; syncUI(); resize(); placeBar(); }
-  function closeInk() { commitText(); closeFlys(); st.on = false; cur = null; laser = []; ring = null; syncUI(); placeLaunch(); redraw(); drawLive(); if (ops.length) say('Pen closed. Your marks come back when you open it.'); }
+  function closeInk() { commitText(); closeFlys(); st.on = false; cur = null; laser = []; ring = null; ops = []; undoS = []; redoS = []; syncUI(); placeLaunch(); redraw(); drawLive(); }
 
   function openFly(name, anchor) {
     var f = root.querySelector('.bk-fly[data-fly="' + name + '"]'), wasOpen = f.classList.contains('open');
