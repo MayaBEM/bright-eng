@@ -211,21 +211,21 @@ img.bgs{width:100%;height:100%;display:block;object-fit:cover;object-position:50
 .intro .isc img.bgs{width:100%;height:100%;display:block}
 .intro .isc .kr{position:absolute;left:50%;bottom:2%;height:92%;width:auto;transform:translateX(-50%)}
 .intro p{font-size:17px;font-weight:600;color:var(--ink2)}
-.keyl{font-size:15px;font-weight:600;line-height:1.5}
-.keyl h3{font-weight:900;font-size:17px;margin-top:8px}
-.keyl ol{padding-left:24px}
 .tg{display:flex;align-items:center;justify-content:space-between;gap:10px;font-weight:800;padding:8px 0;background:linear-gradient(var(--aqua),var(--aqua)) left bottom/100% 2px no-repeat}
 @media (max-aspect-ratio:1/1),(max-width:600px){
-  #home .wrap{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr);align-items:start;padding:18px 14px}
-  #home .krbox .kr{height:100%;max-height:38vh}
-  #play .stage{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr);padding:14px 10px 16px}
-  .kcol{flex-direction:row;align-items:flex-end;justify-content:center}
-  .kcol .kr{height:clamp(96px,17vh,170px)}
+  #home .wrap{grid-template-columns:1fr;grid-template-rows:auto auto;align-content:start;gap:0;padding:10px 12px 22px}
+  #home .krbox{order:-1;height:auto;position:relative;z-index:3;margin-bottom:-12px}
+  #home .krbox .kr{height:clamp(130px,24svh,280px);max-height:none}
+  #play .stage{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr);gap:8px;padding:10px 10px 12px}
+  .kcol{flex-direction:row;align-items:flex-end;justify-content:center;gap:12px}
+  .kcol .kr{height:clamp(84px,14svh,170px)}
   .bubble{align-self:center;flex:1;max-width:none}
   .bubble::after{left:-10px;bottom:auto;top:50%;transform:translateY(-50%) rotate(45deg)}
-  .panel{align-self:start}
-  #ward .body{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr)}
-  #ward .wk .kr{height:24vh}
+  .panel{align-self:start;max-height:100%}
+  #ward .body{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr);gap:10px;padding:12px 10px}
+  #ward .wk .kr{height:22svh}
+  #ward .list{align-self:stretch}
+  #result .body{justify-content:flex-start;padding:16px 10px 26px;gap:14px}
 }
 @media (max-height:720px){.tip{display:none}}
 @media (max-height:500px) and (min-aspect-ratio:1/1){
@@ -235,26 +235,65 @@ img.bgs{width:100%;height:100%;display:block;object-fit:cover;object-position:50
   .panel{gap:7px;padding:8px 12px}
   .tile{min-height:40px;font-size:18px;padding:4px 10px 7px}
   .ans,.tray{min-height:52px;padding:7px;gap:7px}
+  .read{padding:10px;gap:8px}
   .read .sent{font-size:22px}
   #home .wrap{align-items:start}#home .krbox .kr{height:80vh}
+  #result .body{padding:12px 10px 20px;gap:10px}
+  .score{width:min(640px,100%)}
 }
 @media (max-width:520px){
-  .bar .logo{height:30px}
-  .bar{gap:7px;padding:7px 8px 5px}
-  .ib{width:42px;min-height:42px}
-  .tile{padding:6px 11px 9px}
-  .tray,.ans{gap:8px;padding:10px}
-  .score .grid8{grid-template-columns:repeat(4,minmax(0,1fr))}
-  .score .pts{padding:8px 12px}
+  .bar .logo{height:28px}
+  .bar{gap:6px;padding:6px 8px 4px}
+  .bar .ttl{font-size:15px}
+  .ib{width:40px;min-height:40px}
+  .sign{padding:16px 14px;gap:9px}
+  .sign .logo{height:40px}
+  .sign h1{font-size:30px}
+  .sign p{font-size:15px}
+  .sign .row{gap:8px}
+  .sign .row .big{flex:1 1 100%}
+  .sign .row #goWard{flex:1 1 0}
+  .tip{display:none}
+  .panel{padding:12px 10px;gap:9px}
+  .phead b{font-size:16px}
+  .bubble{font-size:15px;padding:9px 12px}
+  .tile{font-size:18px;min-height:44px;padding:5px 10px 8px}
+  .tray,.ans{gap:7px;padding:9px;min-height:62px}
+  .msg{font-size:15px}
+  .acts{gap:8px}.acts button{flex:1 1 0}
+  .read{padding:12px;gap:9px}
+  .read .sent{font-size:22px}
+  .read .row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+  .read .row button{font-size:14px;line-height:1.1;padding:6px 4px;min-height:50px;text-align:center}
   .cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
   .card b{font-size:16px}.card i{font-size:13px}.card .cap{padding:8px 9px 11px}
   .card .num{width:34px;height:34px;font-size:16px}
   #map .body{padding:18px 10px 30px}
-  .read .row button{flex:1 1 100%}
-  .acts button{flex:1 1 0}
-  .phead{gap:6px}
+  .grade h2{font-size:16px}
+  .box{padding:16px 14px}
+  .box h2{font-size:21px}
+  .intro p{font-size:15px}
+  .score{padding:12px 14px 14px;gap:5px 10px}
+  .score .top{padding-bottom:8px}
+  .score .top img{height:30px}
+  .score .top span{font-size:14px}
+  .score .who{font-size:24px}
+  .score .set,.score .kv,.score .when{font-size:14px}
+  .score .pts{padding:6px 12px}
+  .score .pts b{font-size:40px}
+  .score .pts small{font-size:12px}
+  .score .stars svg{width:20px;height:20px}
+  .score .rlns{gap:4px;padding:4px 0 0}
+  .score .rlns .ln{width:24px;height:40px}
+  .score .grid8{grid-template-columns:repeat(8,minmax(0,1fr));gap:3px;margin-top:2px}
+  .score .grid8 div{font-size:13px;padding:4px 0 3px}
+  .score .grid8 div svg{width:13px;height:13px}
+  .score .key{font-size:12px;gap:2px 10px}
+  .score .when{padding-top:7px}
+  #result .row button{flex:1 1 0;padding:10px 8px}
+  .snap{font-size:14px;padding:6px 10px}
 }
-@media (max-width:360px){.ln{width:20px;height:34px}.lns{gap:1px}}
+@media (max-width:360px){.ln{width:20px;height:34px}.lns{gap:1px}.score .rlns .ln{width:20px;height:34px}.read .row button{font-size:13px}}
 </style>
 </head>
 <body>
@@ -272,7 +311,6 @@ img.bgs{width:100%;height:100%;display:block;object-fit:cover;object-position:50
       <div class="row">
         <button class="pri big" id="goMap">Play</button>
         <button id="goWard">Kraken's Wardrobe</button>
-        <button id="goTeach">Teacher</button>
         <button class="ib fsBtn" aria-label="Fullscreen"></button>
       </div>
     </div>
@@ -337,7 +375,6 @@ img.bgs{width:100%;height:100%;display:block;object-fit:cover;object-position:50
 </section>
 
 <div class="modal" id="introM"><div class="box intro" id="introBox"></div></div>
-<div class="modal" id="teachM"><div class="box" id="teachBox"></div></div>
 <div class="toast" id="toast"></div>
 <div id="fx" aria-hidden="true"></div>
 
@@ -456,7 +493,7 @@ $("nm").addEventListener("input",e=>{S.name=e.target.value.replace(/\s+/g," ").s
 function needName(){if(!(S.name||"").trim()){$("nmErr").textContent="Type your name first.";$("nm").focus();SFX.bad();return true}return false}
 $("goMap").onclick=()=>{if(needName())return;SFX.tap();map()};
 $("goWard").onclick=()=>{SFX.tap();ward()};
-$("goTeach").onclick=()=>{SFX.tap();teacher()};
+
 
 /* ---------- map ---------- */
 function map(){
@@ -588,7 +625,7 @@ function finish(){
   S.won=S.won||{};if(!S.won[st.fit]){S.won[st.fit]=1;newFit=true}
   save();SFX.win();
   const now=new Date();const when=now.toLocaleDateString("en-US",{weekday:"short",month:"short",day:"numeric",year:"numeric"});const time=now.toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit"});
-  setBg($("resBg"),G.i);scr("result");
+  setBg($("resBg"),G.i);scr("result");$("result").querySelector(".body").scrollTop=0;
   $("card").innerHTML=`<div class="top"><img src="img/logo.webp" alt="Bright EngMath"><span>Kraken's Sentence Treasure</span></div>
    <div class="who"></div><div class="pts"><b>${sc}/${n}</b><small>correct</small></div>
    <div class="set">Set ${k}: ${esc(st.name)}, Grade ${st.g}</div>
@@ -622,29 +659,9 @@ function ward(){
 }
 $("wardHome").onclick=()=>{SFX.back();home()};
 
-/* ---------- teacher ---------- */
-function teacher(){
-  $("teachBox").innerHTML=`<h2>Teacher</h2><label class="lbl" for="pin">PIN</label><input class="name" id="pin" type="password" inputmode="numeric" maxlength="6" autocomplete="off"><div class="err" id="pinErr"></div><div class="row" style="justify-content:flex-end"><button id="tClose">Close</button><button class="pri" id="tOk">Open</button></div>`;
-  $("teachM").classList.add("on");$("pin").focus();
-  $("tClose").onclick=()=>$("teachM").classList.remove("on");
-  const go=()=>{if($("pin").value==="1234"){SFX.ok();teachPanel()}else{SFX.bad();$("pinErr").textContent="Wrong PIN."}};
-  $("tOk").onclick=go;$("pin").onkeydown=e=>{if(e.key==="Enter")go()};
-}
-function teachPanel(){
-  $("teachBox").innerHTML=`<h2>Teacher settings</h2>
-   <div class="tg"><span>Listen button (voice)</span><button id="tVoice">${S.voice?"On":"Off"}</button></div>
-   <div class="tg"><span>Clear all progress on this device</span><button id="tReset">Clear</button></div>
-   <p class="th">ทุกชุดเปิดให้เล่นได้เลย ครูบอกนักเรียนว่าให้ทำชุดไหน ข้อในแต่ละชุดเรียงจากง่ายไปยาก เมื่อจบชุดจะมีบัตรคะแนน (ชื่อ ชุด คะแนน วันที่ เวลา) ให้นักเรียนแคปหน้าจอส่งครู ความคืบหน้าเก็บไว้ในเครื่องที่เล่นเท่านั้น</p>
-   <div class="keyl"><h3>Answer key</h3>${SETS.map((st,i)=>`<h3>Set ${i+1}: ${st.name} (Grade ${st.g})</h3><ol>${st.s.map(x=>`<li>${esc(x)}</li>`).join("")}</ol>`).join("")}</div>
-   <div class="row" style="justify-content:flex-end"><button class="pri" id="tDone">Done</button></div>`;
-  $("tVoice").onclick=()=>{S.voice=!S.voice;save();teachPanel()};
-  $("tReset").onclick=e=>{if(e.target.dataset.sure){const nm=S.name;S.unlocked=1;S.best={};S.won={};S.wear="";S.all=false;S.name=nm;save();e.target.textContent="Cleared";e.target.dataset.sure="";return}e.target.dataset.sure=1;e.target.textContent="Tap again to clear"};
-  $("tDone").onclick=()=>{$("teachM").classList.remove("on");home()};
-}
-
 setIcons();home();
 }
 </script>
-<script src="/bem-ink.js" defer></script>
+<script src="bem-ink.js" defer></script>
 </body>
 </html>
