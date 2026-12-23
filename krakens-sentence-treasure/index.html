@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kraken's Sentence Treasure</title>
+<meta name="claude:search" content="A word order game for Grade 1 to 3 English learners. Children tap word tiles to build each sentence, listen to it, read it out loud, and light lanterns across 10 ocean sets that go from easy to hard. A friendly kraken wears a new outfit in every set, and a score card at the end is ready to screenshot for the teacher. Sentence scramble, sentence building, word order practice.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;600;700;800;900&family=Anuphan:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--ink:#12324A;--ink2:#46637A;--cream:#FFF8EC;--sand:#F6E7C9;--butter:#FFD86B;--butterL:#E8B53C;--sun:#FFC928;--coral:#FF7F66;--coralL:#E0573F;--teal:#0F8A96;--tealL:#D6F1F3;--aqua:#BDE9EE;--ok:#23A05A;--okBg:#D3F2DE;--okL:#8ACFA2;--bad:#B3123A;--badBg:#FBD5DC;--badL:#E89AA9;--blue:#2A64C4;--blueBg:#DCE8FB;--blueL:#9DB9EA}
+*{box-sizing:border-box;min-width:0;margin:0;border-radius:0}
+html,body{height:100%}
+body{background:#0F4C6B;color:var(--ink);font:600 16px/1.4 Rubik,system-ui,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+button{touch-action:manipulation;font:inherit;color:inherit;cursor:pointer;border:0;background:#fff;color:var(--teal);padding:10px 18px;min-height:46px;box-shadow:inset 0 -4px 0 rgba(18,50,74,.12);transition:transform .12s,filter .12s,box-shadow .12s;display:inline-flex;align-items:center;justify-content:center;gap:8px;font-weight:800}
+button:hover{transform:translateY(-2px);filter:brightness(1.04)}
+button:active{transform:translateY(2px);box-shadow:inset 0 -1px 0 rgba(18,50,74,.12)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--coral);outline-offset:3px}
+button:disabled{opacity:.4;pointer-events:none}
+button svg{width:22px;height:22px;flex:none}
+.pri{background:var(--coral);color:#fff;box-shadow:inset 0 -5px 0 var(--coralL)}
+.pri:active{box-shadow:inset 0 -2px 0 var(--coralL)}
+.yel{background:var(--butter);color:var(--ink);box-shadow:inset 0 -5px 0 var(--butterL)}
+.grn{background:var(--ok);color:#fff}
+.th{font-family:Anuphan,Rubik,sans-serif}
+.screen{position:fixed;inset:0;display:none;overflow:hidden}
+.screen.on{display:flex;flex-direction:column;animation:scrIn .35s ease-out}
+@keyframes scrIn{from{opacity:0}}
+.bg{position:absolute;inset:0;width:100%;height:100%;display:block}
+img.bgs{width:100%;height:100%;display:block;object-fit:cover;object-position:50% 75%}
+/* top bar: cream strip with a cut-paper zigzag edge */
+.bar{position:relative;z-index:3;display:flex;align-items:center;gap:10px;padding:8px 14px 6px;background:var(--cream)}
+.bar::after{content:"";position:absolute;left:0;right:0;top:100%;height:10px;background:linear-gradient(135deg,var(--cream) 50%,transparent 50%) 0 0/20px 10px repeat-x,linear-gradient(225deg,var(--cream) 50%,transparent 50%) 0 0/20px 10px repeat-x}
+.bar .logo{height:38px;width:auto;flex:none}
+.bar .ttl{flex:1;font-weight:900;font-size:clamp(15px,2.2vw,22px);line-height:1.1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ink)}
+.bar .ttl small{display:block;font-weight:700;font-size:.62em;color:var(--teal)}
+.ib{min-height:44px;width:46px;padding:0;background:var(--tealL)}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:60;background:var(--ink);color:#fff;padding:12px 18px;font-weight:700;max-width:90vw;text-align:center;display:none}
+.toast.on{display:block;animation:pop .25s}
+@keyframes pop{from{transform:translate(-50%,10px);opacity:0}}
+#fx{position:fixed;inset:0;z-index:70;pointer-events:none;overflow:hidden}
+#fx i{position:absolute;display:block}
+/* kraken + scene motion */
+.kr{display:block;aspect-ratio:1;overflow:visible}
+.kr img{display:block;width:100%;height:100%;object-fit:contain;object-position:50% 100%}
+.kr img.bob{animation:bob 3.4s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 100%}
+.kr.happy img.bob{animation:hop .75s ease-out 2,bob 3.4s ease-in-out 1.5s infinite}
+.kr.wow img.bob{animation:wob .5s ease-in-out,bob 3.4s ease-in-out .5s infinite}
+.kr.poke img.bob{animation:hop .75s ease-out}
+@keyframes sway{from{transform:rotate(-4deg)}to{transform:rotate(4deg)}}
+@keyframes bob{0%,100%{transform:translateY(0) rotate(-1.5deg) scale(1,1)}25%{transform:translateY(-6px) rotate(0) scale(.985,1.02)}50%{transform:translateY(-10px) rotate(1.5deg) scale(1,1)}75%{transform:translateY(-4px) rotate(0) scale(1.015,.985)}}
+@keyframes hop{0%{transform:translateY(0) scale(1)}18%{transform:translateY(4px) scale(1.08,.9)}45%{transform:translateY(-34px) rotate(-5deg) scale(.95,1.07)}70%{transform:translateY(-8px) rotate(4deg) scale(1.02,.98)}85%{transform:translateY(2px) scale(1.05,.95)}100%{transform:translateY(0) scale(1)}}
+@keyframes wob{25%{transform:rotate(-5deg)}75%{transform:rotate(5deg)}}
+.floaty{animation:bob 5s ease-in-out infinite}
+.twk{animation:twk 2.4s ease-in-out infinite alternate}
+@keyframes twk{from{opacity:.25}to{opacity:1}}
+.rise{animation:rise 6s linear infinite}
+@keyframes rise{from{transform:translateY(0);opacity:.9}to{transform:translateY(-520px);opacity:0}}
+.swayk{transform-box:fill-box;transform-origin:50% 100%;animation:sway 4s ease-in-out infinite alternate}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* home */
+#home .wrap{position:relative;z-index:2;flex:1 1 auto;min-height:0;overflow-y:auto;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-items:center;gap:2vw;padding:3vh 4vw}
+.sign{position:relative;background:var(--cream);padding:clamp(18px,3.4vh,34px) clamp(18px,3vw,36px);display:flex;flex-direction:column;gap:clamp(10px,1.8vh,16px);animation:rise2 .6s ease-out both}
+.sign::before,.panel::before,.score::before,#ward .list::before,.box::before{content:"";position:absolute;left:0;right:0;top:-10px;height:10px;background:linear-gradient(45deg,transparent 50%,var(--zz,var(--cream)) 50%) 0 0/20px 10px repeat-x,linear-gradient(-45deg,transparent 50%,var(--zz,var(--cream)) 50%) 0 0/20px 10px repeat-x}
+.sign::after,.panel::after,.score::after,#ward .list::after,.box::after{content:"";position:absolute;left:0;right:0;bottom:-10px;height:10px;background:linear-gradient(135deg,var(--zz,var(--cream)) 50%,transparent 50%) 0 0/20px 10px repeat-x,linear-gradient(225deg,var(--zz,var(--cream)) 50%,transparent 50%) 0 0/20px 10px repeat-x}
+@keyframes rise2{from{opacity:0;transform:translateY(24px)}}
+.sign .logo{height:clamp(46px,8vh,72px);width:auto;align-self:flex-start}
+.sign h1{font-weight:900;font-size:clamp(32px,4.8vw,60px);line-height:1;letter-spacing:-.5px;color:var(--ink)}
+.sign h1 span{color:var(--coral);display:inline-block;animation:wig 3s ease-in-out infinite}
+@keyframes wig{0%,80%,100%{transform:rotate(0)}85%{transform:rotate(-3deg)}90%{transform:rotate(3deg)}95%{transform:rotate(-2deg)}}
+.sign p{font-weight:600;font-size:clamp(15px,1.7vw,19px);color:var(--ink2)}
+.lbl{font-weight:800;font-size:15px;color:var(--teal)}
+.name{width:100%;font:800 22px Rubik,sans-serif;padding:12px 14px;border:0;box-shadow:inset 0 0 0 3px var(--aqua);background:#fff;color:var(--ink);user-select:text;-webkit-user-select:text;transition:border-color .2s}
+.name:focus{outline:0;box-shadow:inset 0 0 0 3px var(--coral)}
+.row{display:flex;gap:12px;flex-wrap:wrap}
+.big{font-size:clamp(20px,2.4vw,26px);padding:14px 30px;min-height:58px}
+#goMap{animation:breathe 2.2s ease-in-out infinite}
+@keyframes breathe{50%{transform:scale(1.05)}}
+.err{color:var(--bad);font-weight:800;min-height:1.2em;font-size:15px}
+#home .krbox{display:flex;justify-content:center;align-items:flex-end;height:100%}
+#home .krbox .kr{height:min(78vh,560px);width:auto;max-width:100%}
+/* map */
+#map .body{position:relative;z-index:2;flex:1 1 auto;min-height:0;overflow-y:auto;padding:24px clamp(12px,3vw,34px) 40px}
+.grade{max-width:1180px;margin:0 auto 24px}
+.grade h2{display:inline-block;background:var(--butter);color:var(--ink);font-weight:900;font-size:clamp(17px,2vw,22px);padding:6px 16px;margin-bottom:12px;box-shadow:inset 0 -4px 0 var(--butterL)}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr));gap:18px}
+.card{display:flex;flex-direction:column;align-items:stretch;text-align:left;padding:0;background:var(--cream);position:relative;gap:0;color:var(--ink);box-shadow:inset 0 -5px 0 var(--sand);animation:rise2 .45s ease-out both}
+.card:hover{transform:translateY(-4px) rotate(-.6deg)}
+.card .tb{display:block;aspect-ratio:16/10;overflow:hidden;position:relative}
+.card .tb svg{width:100%;height:100%;display:block}
+.card .tb .mini{position:absolute;left:4%;bottom:0;height:80%;width:auto}
+.card .cap{padding:9px 12px 13px;display:flex;flex-direction:column;gap:2px}
+.card b{font-weight:900;font-size:18px;line-height:1.15}
+.card i{font-style:normal;font-weight:600;font-size:14px;color:var(--ink2)}
+.stars{display:flex;gap:3px;margin-top:4px}
+.stars svg{width:22px;height:22px}
+.card.lock .tb::after{content:"";position:absolute;inset:0;background:rgba(18,50,74,.5)}
+.card.lock .padl{position:absolute;z-index:2;left:50%;top:42%;transform:translate(-50%,-50%);width:54px;height:54px}
+.card .num{position:absolute;z-index:2;top:0;left:0;background:var(--butter);font-weight:900;font-size:18px;width:40px;height:40px;display:flex;align-items:center;justify-content:center}
+.card .go{position:absolute;z-index:2;top:10px;right:-6px;background:var(--coral);color:#fff;font-weight:900;font-size:14px;padding:4px 10px;animation:breathe 1.8s ease-in-out infinite}
+/* play */
+#play .stage{position:relative;z-index:2;flex:1 1 auto;min-height:0;display:grid;grid-template-columns:minmax(0,.82fr) minmax(0,1.6fr);gap:clamp(8px,2vw,26px);padding:clamp(14px,2.6vh,28px) clamp(10px,2.4vw,30px)}
+.kcol{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:14px;min-height:0}
+.bubble{position:relative;background:#fff;padding:12px 16px;font-weight:800;font-size:clamp(15px,1.7vw,20px);line-height:1.25;max-width:330px;align-self:stretch;text-align:center;color:var(--ink)}
+.bubble.say{animation:say .35s ease-out}
+@keyframes say{from{transform:scale(.85);opacity:.3}}
+.bubble::after{content:"";position:absolute;left:50%;bottom:-12px;width:24px;height:24px;background:#fff;transform:translateX(-50%) rotate(45deg)}
+.kcol .kr{flex:none;height:min(52vh,440px);width:auto;max-width:100%}
+.panel{position:relative;background:var(--cream);display:flex;flex-direction:column;gap:clamp(10px,1.8vh,16px);padding:clamp(14px,2.2vh,24px) clamp(14px,1.9vw,26px);align-self:center;max-height:100%;overflow-y:auto}
+.phead{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.phead b{font-weight:900;font-size:clamp(18px,2vw,24px);color:var(--ink)}
+/* lanterns: every right answer lights one */
+.lns{display:flex;gap:clamp(1px,.5vw,6px);flex-wrap:nowrap;align-items:flex-end}
+.ln{position:relative;display:block;width:clamp(22px,2.6vw,32px);height:clamp(38px,4.6vw,56px)}
+.ln img{position:relative;z-index:1;display:block;width:100%;height:100%;object-fit:contain;filter:grayscale(1) brightness(.8) opacity(.5);transform-origin:50% 8%;transition:filter .5s}
+.ln .fl{position:absolute;z-index:0;left:50%;top:58%;width:190%;height:150%;border-radius:50%;transform:translate(-50%,-50%) scale(0);opacity:0;pointer-events:none;background:radial-gradient(closest-side,rgba(255,226,120,.95),rgba(255,176,60,.55) 45%,rgba(255,150,60,0))}
+.ln.cur img{filter:grayscale(.5) opacity(.95);animation:lsway 1.8s ease-in-out infinite}
+.ln.lit img{filter:none;animation:flick 1.7s ease-in-out infinite}
+.ln.lit .fl{opacity:1;transform:translate(-50%,-50%) scale(1);animation:halo 2.3s ease-in-out infinite}
+.ln.lit.new img{animation:ignite .8s cubic-bezier(.2,1.3,.4,1),flick 1.7s ease-in-out .8s infinite}
+.ln.lit.new .fl{animation:flare .9s ease-out,halo 2.3s ease-in-out .9s infinite}
+.ln.miss img{filter:grayscale(1) brightness(.95) opacity(.8)}
+@keyframes lsway{0%,100%{transform:rotate(-7deg)}50%{transform:rotate(7deg)}}
+@keyframes flick{0%,100%{filter:brightness(1)}20%{filter:brightness(1.14) saturate(1.15)}40%{filter:brightness(.96)}65%{filter:brightness(1.1)}80%{filter:brightness(.98)}}
+@keyframes halo{0%,100%{transform:translate(-50%,-50%) scale(.92);opacity:.85}45%{transform:translate(-50%,-50%) scale(1.12);opacity:1}70%{transform:translate(-50%,-50%) scale(1);opacity:.9}}
+@keyframes ignite{0%{transform:scale(.6) rotate(-12deg);filter:brightness(2.2)}55%{transform:scale(1.35) rotate(6deg);filter:brightness(1.5)}100%{transform:scale(1) rotate(0)}}
+@keyframes flare{0%{transform:translate(-50%,-50%) scale(0);opacity:1}45%{transform:translate(-50%,-50%) scale(2.1);opacity:1}100%{transform:translate(-50%,-50%) scale(1);opacity:1}}
+.lns.all .ln.lit .fl{animation:halo 1.2s ease-in-out infinite}
+.tip{font-size:clamp(14px,1.4vw,16px);color:var(--ink2);font-weight:600}
+.ans{min-height:clamp(72px,11vh,98px);background:#fff;padding:14px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;align-content:center;position:relative;box-shadow:inset 0 -4px 0 var(--tealL)}
+.ans.shake{animation:shake .45s}
+@keyframes shake{20%{transform:translateX(-10px)}40%{transform:translateX(8px)}60%{transform:translateX(-6px)}80%{transform:translateX(3px)}}
+.ans.win{animation:glow .9s ease-out}
+@keyframes glow{0%{background:#fff}30%{background:var(--okBg)}100%{background:#fff}}
+.tray{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;align-content:center;min-height:clamp(66px,10vh,92px);padding:14px;background:var(--tealL) repeating-linear-gradient(-45deg,transparent 0 14px,rgba(255,255,255,.35) 14px 16px)}
+.tile{font-family:Rubik,sans-serif;font-weight:800;font-size:clamp(19px,2.3vw,30px);padding:8px 16px 11px;min-height:clamp(48px,6.6vh,62px);background:var(--butter);color:var(--ink);box-shadow:inset 0 -6px 0 var(--butterL)}
+.tile:hover{transform:translateY(-3px) rotate(-1.5deg)}
+.tile.drop{animation:drop .4s cubic-bezier(.2,.9,.3,1.3) both}
+@keyframes drop{from{transform:translateY(-26px) scale(.7);opacity:0}}
+.tile.gh{background:var(--tealL);box-shadow:inset 0 0 0 3px var(--aqua);color:transparent;min-width:62px;pointer-events:none}
+.tile.right{background:var(--okBg);color:#155E36;box-shadow:inset 0 -6px 0 var(--okL);pointer-events:none}
+.tile.right::after{content:"";width:14px;height:14px;background:no-repeat center/contain url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M4 13l5 5L20 6' fill='none' stroke='%2323A05A' stroke-width='4'/%3E%3C/svg%3E")}
+.tile.wrong{background:var(--badBg);color:var(--bad);box-shadow:inset 0 -6px 0 var(--badL);animation:wob .4s}
+.tile.shown{background:var(--blueBg);color:#123a78;box-shadow:inset 0 -6px 0 var(--blueL);pointer-events:none}
+.tile.jump{animation:jump .5s ease-out both}
+@keyframes jump{40%{transform:translateY(-16px)}}
+.tile.out{visibility:hidden}
+.acts{display:flex;gap:12px;justify-content:flex-end;flex-wrap:wrap}
+.msg{font-weight:800;font-size:clamp(16px,1.8vw,20px);display:flex;align-items:center;gap:8px;min-height:1.3em}
+.msg:not(:empty){animation:say .3s ease-out}
+.msg.ok{color:var(--ok)}.msg.bad{color:var(--bad)}.msg.info{color:var(--blue)}
+.msg svg{width:24px;height:24px;flex:none}
+.read{display:none;flex-direction:column;gap:12px;background:#fff;padding:16px;box-shadow:inset 0 -4px 0 var(--tealL)}
+.read.on{display:flex;animation:rise2 .4s ease-out}
+.read .sent{font-weight:900;font-size:clamp(22px,3vw,38px);line-height:1.5;color:var(--ink)}
+.read .sent span{display:inline-block;padding:.06em .2em;line-height:1.3;transition:background .15s,color .15s}
+.read .sent span.hl{background:var(--butter);color:var(--ink)}
+.read .heard{font-weight:600;font-size:15px;color:var(--ink2);min-height:1.2em}
+.read .row button{flex:1 1 150px}
+#mic,#said{background:var(--tealL)}
+.done-read{background:var(--okBg)!important;color:#155E36!important;box-shadow:inset 0 -5px 0 var(--okL)!important}
+#nxt:not(:disabled){animation:breathe 1.6s ease-in-out infinite}
+/* result */
+#result .body{position:relative;z-index:2;flex:1 1 auto;min-height:0;overflow-y:auto;display:flex;flex-direction:column;align-items:center;gap:22px;padding:26px 12px 30px}
+.score{position:relative;width:min(560px,100%);background:var(--cream);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 16px;padding:16px 20px;animation:rise2 .5s ease-out both}
+.score .top{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:10px;padding-bottom:10px;background:linear-gradient(var(--aqua),var(--aqua)) left bottom/100% 3px no-repeat}
+.score .top img{height:40px;width:auto}
+.score .top span{font-weight:900;font-size:16px;text-align:right;line-height:1.15;color:var(--teal)}
+.score .who{font-weight:900;font-size:clamp(24px,5vw,34px);line-height:1.05;overflow-wrap:anywhere;color:var(--ink)}
+.score .set{font-weight:700;font-size:16px;color:var(--ink2)}
+.score .pts{grid-row:2/5;grid-column:2;align-self:center;text-align:center;background:var(--coral);color:#fff;padding:10px 18px;box-shadow:inset 0 -6px 0 var(--coralL)}
+.score .pts b{display:block;font-size:clamp(42px,9vw,58px);font-weight:900;line-height:1}
+.score .pts small{font-size:14px;font-weight:700}
+.score .kv{display:flex;flex-wrap:wrap;gap:6px 16px;font-weight:700;font-size:15px;color:var(--ink)}
+.score .kv b{font-weight:900;color:var(--teal)}
+.score .rlns{grid-column:1/-1;justify-content:center;gap:clamp(4px,1.6vw,12px);padding:8px 0 2px}
+.score .rlns .ln{width:clamp(26px,6vw,38px);height:clamp(46px,10.4vw,66px)}
+@keyframes pearl{0%{transform:scale(2.2)}60%{transform:scale(.85)}}
+.score .grid8{grid-column:1/-1;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px;margin-top:6px}
+.score .grid8 div{text-align:center;font-weight:900;font-size:15px;padding:5px 0 4px;display:flex;flex-direction:column;align-items:center;gap:1px;animation:pearl .45s ease-out both}
+.score .grid8 div svg{width:16px;height:16px}
+.score .grid8 .f{background:var(--okBg);color:#155E36}.score .grid8 .s{background:#FFF0B3;color:#7A5A00}.score .grid8 .x{background:var(--badBg);color:var(--bad)}
+.score .key{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;font-weight:600;color:var(--ink2)}
+.score .key i{display:inline-block;width:12px;height:12px;vertical-align:-1px;margin-right:4px}
+.score .when{grid-column:1/-1;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-weight:800;font-size:15px;padding-top:9px;background:linear-gradient(var(--aqua),var(--aqua)) left top/100% 3px no-repeat;color:var(--ink)}
+.score .sk{display:flex;align-items:center;gap:10px}
+.score .stars svg{animation:pearl .5s ease-out both}
+.snap{color:#fff;font-weight:800;text-align:center;background:rgba(18,50,74,.55);padding:7px 14px}
+/* wardrobe */
+#ward .body{position:relative;z-index:2;flex:1 1 auto;min-height:0;display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.5fr);gap:2vw;padding:24px clamp(12px,3vw,30px)}
+#ward .wk{display:flex;align-items:flex-end;justify-content:center}
+#ward .wk .kr{height:min(72vh,520px);width:auto;max-width:100%}
+#ward .list{position:relative;overflow-y:auto;background:var(--cream);padding:16px;align-self:center;max-height:100%}
+#ward .list h2{font-weight:900;font-size:22px;margin-bottom:4px}
+#ward .list p{font-size:15px;color:var(--ink2);margin-bottom:12px}
+.outs{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:12px}
+.out{flex-direction:column;padding:6px 6px 10px;gap:4px;background:#fff;font-size:14px;line-height:1.15;text-align:center;color:var(--ink)}
+.out .kr{width:100%;height:auto;aspect-ratio:1;display:block}
+.out.sel{background:#FFE9DE;box-shadow:inset 0 -6px 0 var(--coral)}
+.out.lk{background:#ECE6DA;color:#7d7668}
+.out.lk .kr{filter:grayscale(1) opacity(.35)}
+/* modal */
+.modal{position:fixed;inset:0;z-index:50;background:rgba(10,30,45,.55);display:none;align-items:center;justify-content:center;padding:24px 14px}
+.modal.on{display:flex;animation:scrIn .25s}
+.box{position:relative;background:var(--cream);width:min(620px,100%);max-height:88vh;overflow-y:auto;padding:20px;display:flex;flex-direction:column;gap:12px;animation:rise2 .35s ease-out}
+.box h2{font-weight:900;font-size:24px;line-height:1.1;color:var(--ink)}
+.box .th{font-size:16px;font-weight:600;line-height:1.5;color:var(--ink2)}
+.intro .isc{aspect-ratio:16/9;overflow:hidden;position:relative}
+.intro .isc img.bgs{width:100%;height:100%;display:block}
+.intro .isc .kr{position:absolute;left:50%;bottom:2%;height:92%;width:auto;transform:translateX(-50%)}
+.intro p{font-size:17px;font-weight:600;color:var(--ink2)}
+.keyl{font-size:15px;font-weight:600;line-height:1.5}
+.keyl h3{font-weight:900;font-size:17px;margin-top:8px}
+.keyl ol{padding-left:24px}
+.tg{display:flex;align-items:center;justify-content:space-between;gap:10px;font-weight:800;padding:8px 0;background:linear-gradient(var(--aqua),var(--aqua)) left bottom/100% 2px no-repeat}
+@media (max-aspect-ratio:1/1),(max-width:600px){
+  #home .wrap{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr);align-items:start;padding:18px 14px}
+  #home .krbox .kr{height:100%;max-height:38vh}
+  #play .stage{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr);padding:14px 10px 16px}
+  .kcol{flex-direction:row;align-items:flex-end;justify-content:center}
+  .kcol .kr{height:clamp(96px,17vh,170px)}
+  .bubble{align-self:center;flex:1;max-width:none}
+  .bubble::after{left:-10px;bottom:auto;top:50%;transform:translateY(-50%) rotate(45deg)}
+  .panel{align-self:start}
+  #ward .body{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr)}
+  #ward .wk .kr{height:24vh}
+}
+@media (max-height:720px){.tip{display:none}}
+@media (max-height:500px) and (min-aspect-ratio:1/1){
+  .bar{padding:5px 10px 3px}.bar .logo{height:28px}.ib{min-height:38px;width:40px}
+  #play .stage{grid-template-columns:minmax(0,.42fr) minmax(0,1.6fr);padding:12px 10px 8px}
+  .bubble{display:none}.kcol .kr{height:62vh}
+  .panel{gap:7px;padding:8px 12px}
+  .tile{min-height:40px;font-size:18px;padding:4px 10px 7px}
+  .ans,.tray{min-height:52px;padding:7px;gap:7px}
+  .read .sent{font-size:22px}
+  #home .wrap{align-items:start}#home .krbox .kr{height:80vh}
+}
+@media (max-width:520px){
+  .bar .logo{height:30px}
+  .bar{gap:7px;padding:7px 8px 5px}
+  .ib{width:42px;min-height:42px}
+  .tile{padding:6px 11px 9px}
+  .tray,.ans{gap:8px;padding:10px}
+  .score .grid8{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .score .pts{padding:8px 12px}
+  .cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+  .card b{font-size:16px}.card i{font-size:13px}.card .cap{padding:8px 9px 11px}
+  .card .num{width:34px;height:34px;font-size:16px}
+  #map .body{padding:18px 10px 30px}
+  .read .row button{flex:1 1 100%}
+  .acts button{flex:1 1 0}
+  .phead{gap:6px}
+}
+@media (max-width:360px){.ln{width:20px;height:34px}.lns{gap:1px}}
+</style>
+</head>
+<body>
+
+<section id="home" class="screen on">
+  <div class="bg" id="homeBg"></div>
+  <div class="wrap">
+    <div class="sign">
+      <img class="logo" src="img/logo.webp" alt="Bright EngMath">
+      <h1>Kraken's <span>Sentence</span> Treasure</h1>
+      <p>Put the words in the right order, read the sentence out loud, and light a lantern for every sentence you get right. 10 sets, from Grade 1 to Grade 3.</p>
+      <label class="lbl" for="nm">Your name</label>
+      <input class="name" id="nm" maxlength="20" autocomplete="off" placeholder="Type your name">
+      <div class="err" id="nmErr"></div>
+      <div class="row">
+        <button class="pri big" id="goMap">Play</button>
+        <button id="goWard">Kraken's Wardrobe</button>
+        <button id="goTeach">Teacher</button>
+        <button class="ib fsBtn" aria-label="Fullscreen"></button>
+      </div>
+    </div>
+    <div class="krbox" id="homeKr"></div>
+  </div>
+</section>
+
+<section id="map" class="screen">
+  <div class="bg" id="mapBg"></div>
+  <div class="bar"><img class="logo" src="img/logo.webp" alt="Bright EngMath"><div class="ttl">Choose a set<small id="mapWho"></small></div>
+    <button class="ib" id="mapHome" aria-label="Home"></button><button class="ib muteBtn" aria-label="Sound"></button><button class="ib fsBtn" aria-label="Fullscreen"></button></div>
+  <div class="body" id="mapBody"></div>
+</section>
+
+<section id="play" class="screen">
+  <div class="bg" id="playBg"></div>
+  <div class="bar"><img class="logo" src="img/logo.webp" alt="Bright EngMath"><div class="ttl" id="playTtl"></div>
+    <button class="ib" id="playMap" aria-label="Back to sets"></button><button class="ib muteBtn" aria-label="Sound"></button><button class="ib fsBtn" aria-label="Fullscreen"></button></div>
+  <div class="stage">
+    <div class="kcol"><div class="bubble" id="bub"></div><div id="playKr" style="display:contents"></div></div>
+    <div class="panel">
+      <div class="phead"><b id="qNum"></b><div class="lns" id="pearls" aria-label="Lanterns"></div></div>
+      <div class="tip">Tap the words to build the sentence. The first word starts with a capital letter. The last word has the end mark.</div>
+      <div class="ans" id="ans" aria-label="Your sentence"></div>
+      <div class="tray" id="tray" aria-label="Word tiles"></div>
+      <div class="msg" id="msg"></div>
+      <div class="acts" id="acts"><button id="clr">Clear</button><button class="pri" id="chk">Check</button></div>
+      <div class="read" id="read">
+        <div class="sent" id="rSent"></div>
+        <div class="row">
+          <button class="yel" id="lis">Listen</button>
+          <button id="mic">Read it aloud</button>
+          <button id="said">I read it out loud</button>
+        </div>
+        <div class="heard" id="heard"></div>
+        <div class="acts"><button class="pri" id="nxt" disabled>Next</button></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="result" class="screen">
+  <div class="bg" id="resBg"></div>
+  <div class="bar"><img class="logo" src="img/logo.webp" alt="Bright EngMath"><div class="ttl">Set complete!<small>Take a screenshot and send it to your teacher</small></div>
+    <button class="ib muteBtn" aria-label="Sound"></button><button class="ib fsBtn" aria-label="Fullscreen"></button></div>
+  <div class="body">
+    <div class="score" id="card"></div>
+    <div class="snap" id="unl"></div>
+    <div class="row" style="justify-content:center">
+      <button id="again">Play again</button>
+      <button class="pri" id="nextSet">Next set</button>
+      <button id="resMap">All sets</button>
+    </div>
+  </div>
+</section>
+
+<section id="ward" class="screen">
+  <div class="bg" id="wardBg"></div>
+  <div class="bar"><img class="logo" src="img/logo.webp" alt="Bright EngMath"><div class="ttl">Kraken's Wardrobe<small>Finish a set to win a new outfit</small></div>
+    <button class="ib" id="wardHome" aria-label="Home"></button><button class="ib fsBtn" aria-label="Fullscreen"></button></div>
+  <div class="body"><div class="wk" id="wardKr"></div><div class="list"><h2>Dress up Kraken</h2><p>Tap an outfit you have won. Kraken wears it on the home screen.</p><div class="outs" id="outs"></div></div></div>
+</section>
+
+<div class="modal" id="introM"><div class="box intro" id="introBox"></div></div>
+<div class="modal" id="teachM"><div class="box" id="teachBox"></div></div>
+<div class="toast" id="toast"></div>
+<div id="fx" aria-hidden="true"></div>
+
+<script>
+{
+/* ---------- content: 10 sets x 8 sentences, easy to hard ---------- */
+const SETS=[
+ {g:1,name:"Coral Garden",fit:"sailor",fitName:"a sailor cap",s:["I can swim.","I see a fish.","It is a shell.","The sun is hot.","The crab is red.","I like the sea.","My hat is blue.","Look at the star."]},
+ {g:1,name:"Jellyfish Lagoon",fit:"swim",fitName:"heart sunglasses and a swim ring",s:["I have two hands.","The jellyfish is pink.","This is my mom.","I eat an apple.","We like to sing.","He is very happy.","She has a big bag.","The dog can run fast."]},
+ {g:1,name:"Old Shipwreck",fit:"pirate",fitName:"a pirate hat and an eye patch",s:["Where is my hat?","The boat is very old.","We play in the sand.","Can you see the ship?","My cat is on the bed.","I like to read books.","My dad has a red car.","I put it in the box."]},
+ {g:2,name:"Kelp Forest",fit:"explorer",fitName:"an explorer hat and binoculars",s:["We went to the beach.","She is reading a book.","What color is your bag?","Do you like ice cream?","The green fish swims fast.","My brother is taller than me.","They are playing in the park.","I brush my teeth every morning."]},
+ {g:2,name:"Sunken Castle",fit:"crown",fitName:"a crown and a royal cape",s:["I am going to the market.","He doesn't like green beans.","Is the queen in her room?","How many shells do you have?","The king lives in a castle.","We have lunch at twelve o'clock.","There are three fish in the tank.","The turtle is slower than the rabbit."]},
+ {g:2,name:"Volcano Vents",fit:"hardhat",fitName:"a hard hat and goggles",s:["He drank a glass of milk.","She walks her dog every evening.","Why are you so sad today?","Can I have some water, please?","They didn't go to school yesterday.","My sister and I made a cake.","It is very hot near the volcano.","I was sleeping when the phone rang."]},
+ {g:2,name:"Icy Sea",fit:"beanie",fitName:"a warm beanie and a scarf",s:["We built a snowman in the yard.","Wear your hat before you go outside.","It is very cold here in winter.","Penguins cannot fly, but they swim well.","There is a big rock under the ice.","My grandma knitted a warm scarf for me.","The whale is bigger than the seal.","Would you like a cup of hot cocoa?"]},
+ {g:3,name:"Glow Trench",fit:"headlamp",fitName:"a bright headlamp",s:["I have seen a real shark at the aquarium.","If it rains, we will stay inside.","The tiny fish glows in the dark water.","Do you know how deep the ocean is?","We saw an octopus hiding behind a rock.","The lights went out because of the storm.","My friend lent me his blue pencil yesterday.","She always drinks milk before going to bed."]},
+ {g:3,name:"Pirate Island",fit:"captain",fitName:"a captain hat and a parrot friend",s:["How long does it take to sail there?","There were seven seagulls sitting on the boat.","Have you ever been to a small island?","Our teacher told us to bring our books.","The captain was sleeping when the storm came.","You should wear a hat when it is sunny.","Everyone cheered when the ship reached the island.","The pirates buried their gold under a palm tree."]},
+ {g:3,name:"Treasure Cave",fit:"party",fitName:"a top hat and a bow tie",s:["She has been learning English for three years.","The treasure chest was heavier than I expected.","The waves were so big that the boat shook.","I like reading books more than watching TV.","Do you know where we left the golden key?","After we finished dinner, we played a board game.","Could you help me carry this heavy box, please?","We will celebrate when we find the last pearl."]}
+];
+
+/* ---------- storage ---------- */
+const KEY="bem.krakenSentence.v1";
+let S={name:"",unlocked:1,best:{},wear:"",mute:false,voice:true,all:false};
+try{const v=JSON.parse(localStorage.getItem(KEY)||"null");if(v&&typeof v==="object")S=Object.assign(S,v)}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const $=id=>document.getElementById(id);
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let rnd=s=>()=>{s=(s*16807)%2147483647;return (s-1)/2147483646};
+
+/* ---------- icons ---------- */
+const IC={
+ fs:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8"><path d="M3 9V3h6M21 9V3h-6M3 15v6h6M21 15v6h-6"/></svg>',
+ on:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12"/></svg>',
+ off:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 9l6 6M22 9l-6 6"/></svg>',
+ home:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8"><path d="M3 11l9-8 9 8M5 10v10h14V10"/></svg>',
+ back:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8"><path d="M4 5h7v6H4zM13 5h7v6h-7zM4 13h7v6H4zM13 13h7v6h-7z"/></svg>',
+ ear:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7"/></svg>',
+ mic:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><rect x="9" y="3" width="6" height="11" fill="currentColor"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>',
+ ok:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4"><path d="M4 13l5 5L20 6"/></svg>',
+ x:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+ info:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8"><path d="M12 3l9 16H3z"/><path d="M12 10v4M12 16.5v.5"/></svg>',
+ star:(on)=>`<svg viewBox="0 0 24 24"><path d="M12 2.5l2.9 6.2 6.6.7-5 4.5 1.4 6.6L12 17.2l-5.9 3.3 1.4-6.6-5-4.5 6.6-.7z" fill="${on?'#FFC928':'#E6DDC8'}" stroke="#1E1B2E" stroke-width="1.8" stroke-linejoin="round"/></svg>`,
+ lock:'<svg class="padl" viewBox="0 0 48 48"><path d="M14 22v-7a10 10 0 0 1 20 0v7" fill="none" stroke="#1E1B2E" stroke-width="5"/><path d="M14 22v-7a10 10 0 0 1 20 0v7" fill="none" stroke="#FFE07A" stroke-width="2.5"/><rect x="9" y="21" width="30" height="22" fill="#FFC928" stroke="#1E1B2E" stroke-width="3"/><rect x="22" y="28" width="4" height="8" fill="#1E1B2E"/></svg>'
+};
+
+/* ---------- Kraken: one Canva picture per outfit, 2 poses (n = normal, h = cheer) ---------- */
+function kraken(fit,mood,extra){
+  const f=fit||"base",p=mood==="happy"?"h":"n";
+  return `<span class="kr ${mood||""} ${extra||""}" role="img" aria-label="Kraken"><img class="bob" src="img/k_${f}_${p}.webp" alt="" draggable="false"></span>`;
+}
+function suckers(){}
+const putKr=(el,fit,mood,extra)=>{el.innerHTML=kraken(fit,mood,extra)};
+document.addEventListener("click",e=>{const k=e.target.closest&&e.target.closest(".kr");if(!k||k.closest(".out"))return;k.classList.remove("poke");void k.offsetWidth;k.classList.add("poke");setTimeout(()=>k.classList.remove("poke"),800)});
+/* preload outfit pictures so the cheer pose shows at once */
+(()=>{const l=["base"].concat(["sailor","swim","pirate","explorer","crown","hardhat","beanie","headlamp","captain","party"]);l.forEach(f=>["n","h"].forEach(p=>{const i=new Image();i.src=`img/k_${f}_${p}.webp`}))})();
+
+/* ---------- scenes (pictures made in Canva) ---------- */
+function scene(i,mode){return `<img class="bgs" src="img/${mode==="thumb"?"t":"bg"}${i+1}.jpg" alt="" draggable="false">`}
+const setBg=(el,i,m)=>{el.innerHTML=scene(i,m)};
+
+/* ---------- sound ---------- */
+let AC=null;
+function tone(f,t,dur,type,vol){if(S.mute)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.type=type||"sine";o.frequency.setValueAtTime(f,AC.currentTime+t);g.gain.setValueAtTime(0,AC.currentTime+t);g.gain.linearRampToValueAtTime(vol||.18,AC.currentTime+t+.01);g.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+t+dur);o.connect(g);g.connect(AC.destination);o.start(AC.currentTime+t);o.stop(AC.currentTime+t+dur+.05)}catch(e){}}
+const SFX={tap:()=>tone(660,0,.08,"triangle",.14),back:()=>tone(420,0,.08,"triangle",.12),
+ ok:()=>[523,659,784,1046].forEach((f,i)=>tone(f,i*.08,.22,"triangle",.17)),
+ bad:()=>{tone(220,0,.18,"sawtooth",.07);tone(196,.12,.22,"sawtooth",.07)},
+ win:()=>[523,659,784,659,784,1046,1318].forEach((f,i)=>tone(f,i*.11,.3,"triangle",.17)),
+ pearl:()=>tone(1318,0,.3,"sine",.12)};
+
+/* ---------- voice ---------- */
+let TTS=null;
+if(window.claude&&window.claude.use){window.claude.use("tts").then(t=>{TTS=t}).catch(()=>{})}
+function speak(text){
+  if(TTS){TTS.speak(text,{language:"en",rate:.85}).catch(()=>browserSay(text));return true}
+  return browserSay(text);
+}
+function browserSay(text){
+  if(!("speechSynthesis" in window))return false;
+  try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang="en-US";u.rate=.85;const v=speechSynthesis.getVoices().find(v=>/^en-US/i.test(v.lang));if(v)u.voice=v;speechSynthesis.speak(u);return true}catch(e){return false}
+}
+const canListen=()=>S.voice&&(TTS||("speechSynthesis" in window));
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+let micOff=!SR;
+
+/* ---------- UI helpers ---------- */
+const scr=id=>{document.querySelectorAll(".screen").forEach(s=>s.classList.toggle("on",s.id===id))};
+let tT;function toast(t){const e=$("toast");e.textContent=t;e.classList.add("on");clearTimeout(tT);tT=setTimeout(()=>e.classList.remove("on"),2600)}
+function setIcons(){document.querySelectorAll(".muteBtn").forEach(b=>{b.innerHTML=S.mute?IC.off:IC.on;b.setAttribute("aria-label",S.mute?"Sound off":"Sound on")});document.querySelectorAll(".fsBtn").forEach(b=>b.innerHTML=IC.fs);$("mapHome").innerHTML=IC.home;$("wardHome").innerHTML=IC.home;$("playMap").innerHTML=IC.back;$("lis").innerHTML=IC.ear+"Listen";$("mic").innerHTML=IC.mic+"Read it aloud";$("said").innerHTML=IC.ok+"I read it out loud"}
+document.addEventListener("click",e=>{const b=e.target.closest(".muteBtn");if(b){S.mute=!S.mute;save();setIcons()}const f=e.target.closest(".fsBtn");if(f){const d=document.documentElement;if(document.fullscreenElement){document.exitFullscreen().catch(()=>{})}else if(d.requestFullscreen){d.requestFullscreen().catch(()=>toast("Fullscreen is not available on this device."))}else toast("Fullscreen is not available on this device.")}});
+const gradeOf=i=>SETS[i].g;
+
+/* ---------- effects ---------- */
+const RM=(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)||!document.body.animate;
+function say(t){const b=$("bub");b.textContent=t;b.classList.remove("say");void b.offsetWidth;b.classList.add("say")}
+function fly(id,r0,where){if(RM)return;const e=document.querySelector(`${where} [data-id="${id}"]`);if(!e||!e.animate)return;const r1=e.getBoundingClientRect();
+  e.animate([{transform:`translate(${r0.left-r1.left}px,${r0.top-r1.top}px) scale(1.06)`},{transform:"translate(0,0) scale(1)"}],{duration:300,easing:"cubic-bezier(.2,.9,.3,1.15)"})}
+const FXC=["#FF7F66","#FFD86B","#0F8A96","#7FD3DC","#ffffff","#23A05A"];
+function burst(el,n){if(RM||!el)return;const r=el.getBoundingClientRect(),fx=$("fx");
+  for(let k=0;k<n;k++){const i=document.createElement("i");const sz=6+Math.random()*10,star=Math.random()<.35;
+    i.style.cssText=`left:${r.left+r.width*(.15+Math.random()*.7)}px;top:${r.top+r.height/2}px;width:${sz}px;height:${sz}px;background:${FXC[k%FXC.length]};${star?"clip-path:polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%)":(k%3?"":"border-radius:50%")}`;
+    fx.appendChild(i);const a=Math.random()*Math.PI*2,d=80+Math.random()*160;
+    const an=i.animate([{transform:"translate(0,0) rotate(0) scale(1)",opacity:1},{transform:`translate(${Math.cos(a)*d}px,${Math.sin(a)*d-60}px) rotate(${Math.random()*540}deg) scale(.6)`,opacity:0}],{duration:800+Math.random()*500,easing:"cubic-bezier(.1,.7,.3,1)"});
+    an.onfinish=()=>i.remove()}}
+function confetti(n){if(RM)return;const fx=$("fx"),W=innerWidth,Hh=innerHeight;
+  for(let k=0;k<n;k++){const i=document.createElement("i"),w=7+Math.random()*8;i.style.cssText=`left:${Math.random()*W}px;top:-20px;width:${w}px;height:${w*1.6}px;background:${FXC[k%FXC.length]}`;fx.appendChild(i);
+    const an=i.animate([{transform:"translate(0,0) rotate(0)"},{transform:`translate(${(Math.random()-.5)*200}px,${Hh+40}px) rotate(${360+Math.random()*720}deg)`}],{duration:2200+Math.random()*1800,delay:Math.random()*900,easing:"cubic-bezier(.3,.1,.6,1)"});an.onfinish=()=>i.remove()}}
+function pearlFly(){if(RM)return;const from=$("ans").getBoundingClientRect(),to=document.querySelectorAll("#pearls span")[G.q];if(!to)return;const t=to.getBoundingClientRect();
+  const i=document.createElement("i");i.style.cssText=`left:${from.left+from.width/2-12}px;top:${from.top+from.height/2-12}px;width:24px;height:24px;border-radius:50%;background:radial-gradient(circle,#FFFBE0 0 22%,#FFD86B 45%,rgba(255,170,60,.0) 72%);border-radius:50%`;$("fx").appendChild(i);
+  const an=i.animate([{transform:"translate(0,0) scale(1.6)"},{transform:`translate(${t.left-from.left-from.width/2+12}px,${t.top-from.top-from.height/2+12}px) scale(.85)`}],{duration:700,easing:"cubic-bezier(.5,0,.3,1)"});an.onfinish=()=>i.remove()}
+let hlT=[];
+function karaoke(){hlT.forEach(clearTimeout);hlT=[];const sp=[...$("rSent").querySelectorAll("span")];sp.forEach(x=>x.classList.remove("hl"));
+  let t=250;sp.forEach((x,k)=>{const d=260+x.textContent.length*55;hlT.push(setTimeout(()=>{sp.forEach(y=>y.classList.remove("hl"));x.classList.add("hl")},t));t+=d});hlT.push(setTimeout(()=>sp.forEach(y=>y.classList.remove("hl")),t+200))}
+
+/* ---------- home ---------- */
+function home(){scr("home");setBg($("homeBg"),S.wear?SETS.findIndex(x=>x.fit===S.wear):0);putKr($("homeKr"),S.wear,"");$("nm").value=S.name||"";$("nmErr").textContent=""}
+$("nm").addEventListener("input",e=>{S.name=e.target.value.replace(/\s+/g," ").slice(0,20);save();$("nmErr").textContent=""});
+function needName(){if(!(S.name||"").trim()){$("nmErr").textContent="Type your name first.";$("nm").focus();SFX.bad();return true}return false}
+$("goMap").onclick=()=>{if(needName())return;SFX.tap();map()};
+$("goWard").onclick=()=>{SFX.tap();ward()};
+$("goTeach").onclick=()=>{SFX.tap();teacher()};
+
+/* ---------- map ---------- */
+function map(){
+  scr("map");setBg($("mapBg"),6);$("mapWho").textContent="Player: "+(S.name||"").trim();
+  let h="";
+  [[1,"Grade 1"],[2,"Grade 2"],[3,"Grade 3"]].forEach(([g,t])=>{
+    h+=`<div class="grade"><h2>${t}</h2><div class="cards">`;
+    SETS.forEach((st,i)=>{if(st.g!==g)return;const best=S.best[i+1];
+      h+=`<button class="card" style="animation-delay:${(i*.05).toFixed(2)}s" data-i="${i}" aria-label="Set ${i+1} ${st.name}"><span class="num">${i+1}</span><span class="tb">${scene(i,"thumb")}${kraken(st.fit,"","mini")}</span><span class="cap"><b>${st.name}</b><i>${best?"Best: "+best.score+"/8":st.s.length+" sentences"}</i><span class="stars">${[1,2,3].map(k=>IC.star(best&&best.stars>=k)).join("")}</span></span></button>`});
+    h+=`</div></div>`});
+  $("mapBody").innerHTML=h;suckers($("mapBody"));
+  $("mapBody").querySelectorAll(".card").forEach(c=>c.onclick=()=>{SFX.tap();intro(+c.dataset.i)});
+}
+$("mapHome").onclick=()=>{SFX.back();home()};
+
+/* ---------- intro ---------- */
+function intro(i){const st=SETS[i];
+  $("introBox").innerHTML=`<div class="isc">${scene(i)}${kraken(st.fit,"")}</div><h2>Set ${i+1}: ${st.name}</h2><p>Grade ${st.g}. Kraken is wearing ${st.fitName}! Build ${st.s.length} sentences. You have 2 tries for each one.</p><div class="row" style="justify-content:flex-end"><button id="inNo">Back</button><button class="pri big" id="inGo">Start</button></div>`;
+  suckers($("introBox"));$("introM").classList.add("on");
+  $("inNo").onclick=()=>{SFX.back();$("introM").classList.remove("on")};
+  $("inGo").onclick=()=>{$("introM").classList.remove("on");start(i)};
+}
+
+/* ---------- play ---------- */
+let G=null;
+const words=s=>s.split(" ");
+function shuffle(a){const r=Math.random;let b=a.slice();for(let k=0;k<20;k++){for(let i=b.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[b[i],b[j]]=[b[j],b[i]]}if(b.join(" ")!==a.join(" "))break}return b}
+function start(i){
+  G={i,q:0,res:[],pend:-1,lit:-1};setBg($("playBg"),i);scr("play");
+  $("playTtl").innerHTML=`Set ${i+1}: ${esc(SETS[i].name)}<small>Grade ${SETS[i].g}</small>`;
+  question();
+}
+const LAN=(c)=>`<span class="ln ${c}"><i class="fl"></i><img src="img/lantern.webp" alt="" draggable="false"></span>`;
+function pearls(){const st=SETS[G.i],nw=G.lit;G.lit=-1;const n=st.s.filter((_,k)=>G.res[k]&&G.res[k].pts).length;
+  $("pearls").className="lns"+(n===st.s.length?" all":"");
+  $("pearls").innerHTML=st.s.map((_,k)=>{const r=G.res[k];const pend=k===G.pend;return LAN(`${r&&!pend?(r.pts?"lit":"miss"):""} ${k===G.q&&!r?"cur":""} ${k===nw?"new":""}`)}).join("")}
+function question(){
+  const st=SETS[G.i],ans=words(st.s[G.q]);
+  G.ans=ans;G.tries=0;G.read=false;G.solved=false;
+  G.tiles=shuffle(ans).map((w,k)=>({w,id:k,at:-1,lock:false}));G.slots=Array(ans.length).fill(null);
+  $("qNum").textContent=`Sentence ${G.q+1} of ${st.s.length}`;pearls();
+  say(G.q===0?"Help me build the sentence!":["Let's do the next one!","You can do it!","Tap the words in order.","Read it out loud at the end!"][G.q%4]);
+  putKr($("playKr"),st.fit,"");
+  $("msg").className="msg";$("msg").innerHTML="";
+  $("read").classList.remove("on");$("mic").disabled=false;$("acts").style.display="";$("tray").style.display="";
+  G.fresh=true;draw();G.fresh=false;
+}
+function firstFree(){return G.slots.findIndex(s=>s===null)}
+function draw(){
+  const a=$("ans"),t=$("tray");
+  a.innerHTML=G.slots.map((tid,k)=>{if(tid===null)return `<button class="tile gh" tabindex="-1" aria-hidden="true">word</button>`;const tl=G.tiles[tid];return `<button class="tile ${tl.lock?"right":""} ${tl.state||""}" data-s="${k}" data-id="${tid}">${esc(tl.w)}</button>`}).join("");
+  t.innerHTML=G.tiles.map((tl,k)=>`<button class="tile ${tl.at>=0?"out":""} ${G.fresh?"drop":""}" style="${G.fresh?"animation-delay:"+(k*.06).toFixed(2)+"s":""}" data-t="${k}" data-id="${tl.id}" ${tl.at>=0?'tabindex="-1" aria-hidden="true"':""}>${esc(tl.w)}</button>`).join("");
+  t.querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>{if(G.solved)return;const tl=G.tiles[+b.dataset.t];if(tl.at>=0)return;const f=firstFree();if(f<0)return;const r0=b.getBoundingClientRect();tl.at=f;G.slots[f]=tl.id;clearMarks();SFX.tap();draw();fly(tl.id,r0,"#ans")});
+  a.querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>{if(G.solved)return;const k=+b.dataset.s,tid=G.slots[k];const tl=G.tiles[tid];if(tl.lock)return;const r0=b.getBoundingClientRect();tl.at=-1;G.slots[k]=null;clearMarks();SFX.back();draw();fly(tid,r0,"#tray")});
+  $("chk").disabled=firstFree()>=0;$("clr").disabled=!G.tiles.some(t=>t.at>=0&&!t.lock);
+}
+function clearMarks(){G.tiles.forEach(t=>delete t.state);if($("msg").classList.contains("bad")){$("msg").className="msg";$("msg").innerHTML=""}}
+$("clr").onclick=()=>{G.tiles.forEach(t=>{if(t.at>=0&&!t.lock){G.slots[t.at]=null;t.at=-1}});clearMarks();SFX.back();draw()};
+$("chk").onclick=()=>{
+  if(firstFree()>=0)return;
+  const built=G.slots.map(id=>G.tiles[id].w);G.tries++;
+  if(built.join(" ")===G.ans.join(" ")){solved(G.tries===1?2:1);return}
+  if(G.tries===1){
+    G.slots.forEach((id,k)=>{const tl=G.tiles[id];if(tl.w===G.ans[k])tl.lock=true;else tl.state="wrong"});
+    SFX.bad();$("ans").classList.remove("shake");void $("ans").offsetWidth;$("ans").classList.add("shake");
+    $("msg").className="msg bad";$("msg").innerHTML=IC.info+"Almost! Green words are in the right place. Fix the red ones.";
+    say("Hmm, let's try again!");putKr($("playKr"),SETS[G.i].fit,"wow");
+    draw();
+    setTimeout(()=>{if(!G||G.solved)return;G.tiles.forEach(tl=>{if(tl.state==="wrong"){G.slots[tl.at]=null;tl.at=-1;delete tl.state}});draw()},900);
+    return;
+  }
+  // second miss: show the answer
+  SFX.bad();G.solved=true;
+  const used=new Set();G.slots=G.ans.map(w=>{const t=G.tiles.find(t=>t.w===w&&!used.has(t.id));used.add(t.id);return t.id});
+  G.tiles.forEach(t=>{t.at=G.slots.indexOf(t.id);t.lock=false;t.state="shown"});
+  G.res[G.q]={pts:0,first:false,read:false};
+  $("msg").className="msg info";$("msg").innerHTML=IC.info+"Here is the right order. Listen and read it out loud.";
+  say("That's okay! Let's read it together.");putKr($("playKr"),SETS[G.i].fit,"");
+  draw();readStep();
+};
+function solved(p){
+  G.solved=true;G.tiles.forEach(t=>{t.lock=true;delete t.state});
+  G.res[G.q]={pts:1,first:p===2,read:false};
+  SFX.ok();setTimeout(SFX.pearl,380);
+  $("msg").className="msg ok";$("msg").innerHTML=IC.ok+(p===2?"Correct on the first try!":"Correct! Great fixing!");
+  say(["Wow, great job!","Yes! You got it!","Super sentence!","You are a star!"][G.q%4]);
+  putKr($("playKr"),SETS[G.i].fit,"happy");
+  draw();
+  $("ans").querySelectorAll(".tile").forEach((e,k)=>{e.style.animationDelay=(k*.07).toFixed(2)+"s";e.classList.add("jump")});
+  $("ans").classList.remove("win");void $("ans").offsetWidth;$("ans").classList.add("win");
+  burst($("ans"),p===2?34:22);
+  G.pend=G.q;readStep();pearlFly();const q=G.q;setTimeout(()=>{if(G.pend!==q)return;G.pend=-1;G.lit=q;pearls()},RM?0:680);
+}
+function readStep(){
+  $("acts").style.display="none";$("tray").style.display="none";pearls();
+  $("rSent").innerHTML=G.ans.map(w=>`<span>${esc(w)}</span>`).join(" ");$("heard").textContent="";
+  $("lis").style.display=canListen()?"":"none";
+  $("mic").style.display=micOff?"none":"";
+  $("said").classList.remove("done-read");$("mic").classList.remove("done-read");
+  $("nxt").disabled=true;$("nxt").textContent=G.q===SETS[G.i].s.length-1?"See my score":"Next";
+  $("read").classList.add("on");
+}
+$("lis").onclick=()=>{if(!speak(G.ans.join(" ")))toast("Listening is not available on this device.");else karaoke()};
+function markRead(btn){G.read=true;G.res[G.q].read=true;btn.classList.add("done-read");$("nxt").disabled=false;SFX.pearl()}
+$("said").onclick=()=>{markRead($("said"));$("heard").textContent="Well done for reading out loud!"};
+const norm=s=>s.toLowerCase().replace(/[^a-z' ]/g," ").replace(/\s+/g," ").trim().split(" ").filter(Boolean);
+function lcs(a,b){const m=Array(b.length+1).fill(0);for(const x of a){let p=0;for(let j=1;j<=b.length;j++){const t=m[j];m[j]=x===b[j-1]?p+1:Math.max(m[j],m[j-1]);p=t}}return m[b.length]}
+$("mic").onclick=()=>{
+  if(!SR){micOff=true;$("mic").style.display="none";return}
+  let rec;try{rec=new SR()}catch(e){micOff=true;$("mic").style.display="none";return}
+  rec.lang="en-US";rec.interimResults=false;rec.maxAlternatives=3;
+  $("heard").textContent="Listening... read the sentence now.";$("mic").disabled=true;
+  rec.onresult=ev=>{const target=norm(G.ans.join(" "));let best=0,said="";for(const alt of ev.results[0]){const w=norm(alt.transcript);const sc=lcs(w,target)/target.length;if(sc>best){best=sc;said=alt.transcript}}
+    if(best>=.75){$("heard").textContent=`I heard: "${said}". Great reading!`;markRead($("mic"))}
+    else{$("heard").textContent=said?`I heard: "${said}". Try again, a little slower.`:"I couldn't hear you. Try again."}};
+  rec.onerror=ev=>{if(/not-allowed|service-not-allowed|audio-capture/.test(ev.error)){micOff=true;$("mic").style.display="none";$("heard").textContent="The microphone is not available here. Read it out loud, then tap the green button."}else $("heard").textContent="I couldn't hear you. Try again."};
+  rec.onend=()=>{$("mic").disabled=false};
+  try{rec.start()}catch(e){$("mic").disabled=false}
+};
+$("nxt").onclick=()=>{SFX.tap();if(window.speechSynthesis)try{speechSynthesis.cancel()}catch(e){}if(G.q<SETS[G.i].s.length-1){G.q++;question()}else finish()};
+$("playMap").onclick=()=>{SFX.back();map()};
+
+/* ---------- result ---------- */
+function finish(){
+  const st=SETS[G.i],n=st.s.length,sc=G.res.filter(r=>r.pts).length,ft=G.res.filter(r=>r.first).length,rd=G.res.filter(r=>r.read).length;
+  const stars=sc>=7?3:sc>=5?2:1;const k=G.i+1;
+  const prev=S.best[k];if(!prev||sc>prev.score||(sc===prev.score&&ft>prev.first))S.best[k]={score:sc,first:ft,stars};
+  let newFit=false;if(S.unlocked<Math.min(10,k+1)){S.unlocked=Math.min(10,k+1)}
+  S.won=S.won||{};if(!S.won[st.fit]){S.won[st.fit]=1;newFit=true}
+  save();SFX.win();
+  const now=new Date();const when=now.toLocaleDateString("en-US",{weekday:"short",month:"short",day:"numeric",year:"numeric"});const time=now.toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit"});
+  setBg($("resBg"),G.i);scr("result");
+  $("card").innerHTML=`<div class="top"><img src="img/logo.webp" alt="Bright EngMath"><span>Kraken's Sentence Treasure</span></div>
+   <div class="who"></div><div class="pts"><b>${sc}/${n}</b><small>correct</small></div>
+   <div class="set">Set ${k}: ${esc(st.name)}, Grade ${st.g}</div>
+   <div class="sk"><span class="stars">${[1,2,3].map(j=>IC.star(stars>=j)).join("")}</span></div>
+   <div class="kv"><span>First try: <b>${ft}/${n}</b></span><span>Read aloud: <b>${rd}/${n}</b></span></div>
+   <div class="lns rlns" aria-label="Lanterns lit: ${sc} of ${n}">${G.res.map(r=>LAN(r.pts?"":"miss")).join("")}</div>
+   <div class="grid8">${G.res.map((r,j)=>`<div class="${r.first?"f":r.pts?"s":"x"}">${j+1}${r.pts?IC.ok:IC.x}</div>`).join("")}</div>
+   <div class="key"><span><i style="background:var(--okBg)"></i>First try</span><span><i style="background:#FFF0B3"></i>Second try</span><span><i style="background:var(--badBg)"></i>Answer shown</span></div>
+   <div class="when"><span>${when}</span><span>${time}</span></div>`;
+  $("card").querySelector(".who").textContent=(S.name||"").trim();
+  $("unl").textContent=newFit?`New outfit for Kraken: ${st.fitName}! Find it in Kraken's Wardrobe.`:"Take a screenshot of this card for your teacher.";
+  $("nextSet").style.display=k<10?"":"none";
+  $("card").querySelectorAll(".grid8 div").forEach((e,j)=>e.style.animationDelay=(.4+j*.07).toFixed(2)+"s");
+  const lns=[...$("card").querySelectorAll(".rlns .ln")];let d=0;G.res.forEach((r,j)=>{if(!r.pts)return;const e=lns[j];if(RM){e.classList.add("lit");return}setTimeout(()=>{e.classList.add("lit","new");tone(620+j*70,0,.12,"sine",.08)},500+d*180);d++});
+  if(sc===n&&!RM)setTimeout(()=>$("card").querySelector(".rlns").classList.add("all"),600+n*180);
+  $("card").querySelectorAll(".stars svg").forEach((e,j)=>e.style.animationDelay=(1+j*.25).toFixed(2)+"s");
+  const pb=$("card").querySelector(".pts b");if(!RM){let c=0;pb.textContent="0/"+n;const iv=setInterval(()=>{if(c>=sc){clearInterval(iv);return}c++;pb.textContent=c+"/"+n;tone(500+c*60,0,.08,"triangle",.1)},130)}
+  confetti(sc>=5?90:50);
+}
+$("again").onclick=()=>{SFX.tap();start(G.i)};
+$("nextSet").onclick=()=>{SFX.tap();if(G.i+1<10)intro(G.i+1)};
+$("resMap").onclick=()=>{SFX.back();map()};
+
+/* ---------- wardrobe ---------- */
+function ward(){
+  scr("ward");setBg($("wardBg"),4);putKr($("wardKr"),S.wear,"happy");
+  const won=S.won||{};
+  $("outs").innerHTML=`<button class="out ${!S.wear?"sel":""}" data-f="">${kraken("","")}<span>Just Kraken</span></button>`+SETS.map((st,i)=>{const has=won[st.fit]||S.all;return `<button class="out ${has?"":"lk"} ${S.wear===st.fit?"sel":""}" data-f="${st.fit}" ${has?"":'aria-disabled="true"'}>${kraken(st.fit,"")}<span>${has?st.name:"Finish Set "+(i+1)}</span></button>`}).join("");
+  suckers($("outs"));
+  $("outs").querySelectorAll(".out").forEach(b=>b.onclick=()=>{if(b.classList.contains("lk")){SFX.bad();toast("Finish that set to win this outfit.");return}S.wear=b.dataset.f;save();SFX.tap();ward()});
+}
+$("wardHome").onclick=()=>{SFX.back();home()};
+
+/* ---------- teacher ---------- */
+function teacher(){
+  $("teachBox").innerHTML=`<h2>Teacher</h2><label class="lbl" for="pin">PIN</label><input class="name" id="pin" type="password" inputmode="numeric" maxlength="6" autocomplete="off"><div class="err" id="pinErr"></div><div class="row" style="justify-content:flex-end"><button id="tClose">Close</button><button class="pri" id="tOk">Open</button></div>`;
+  $("teachM").classList.add("on");$("pin").focus();
+  $("tClose").onclick=()=>$("teachM").classList.remove("on");
+  const go=()=>{if($("pin").value==="1234"){SFX.ok();teachPanel()}else{SFX.bad();$("pinErr").textContent="Wrong PIN."}};
+  $("tOk").onclick=go;$("pin").onkeydown=e=>{if(e.key==="Enter")go()};
+}
+function teachPanel(){
+  $("teachBox").innerHTML=`<h2>Teacher settings</h2>
+   <div class="tg"><span>Listen button (voice)</span><button id="tVoice">${S.voice?"On":"Off"}</button></div>
+   <div class="tg"><span>Clear all progress on this device</span><button id="tReset">Clear</button></div>
+   <p class="th">ทุกชุดเปิดให้เล่นได้เลย ครูบอกนักเรียนว่าให้ทำชุดไหน ข้อในแต่ละชุดเรียงจากง่ายไปยาก เมื่อจบชุดจะมีบัตรคะแนน (ชื่อ ชุด คะแนน วันที่ เวลา) ให้นักเรียนแคปหน้าจอส่งครู ความคืบหน้าเก็บไว้ในเครื่องที่เล่นเท่านั้น</p>
+   <div class="keyl"><h3>Answer key</h3>${SETS.map((st,i)=>`<h3>Set ${i+1}: ${st.name} (Grade ${st.g})</h3><ol>${st.s.map(x=>`<li>${esc(x)}</li>`).join("")}</ol>`).join("")}</div>
+   <div class="row" style="justify-content:flex-end"><button class="pri" id="tDone">Done</button></div>`;
+  $("tVoice").onclick=()=>{S.voice=!S.voice;save();teachPanel()};
+  $("tReset").onclick=e=>{if(e.target.dataset.sure){const nm=S.name;S.unlocked=1;S.best={};S.won={};S.wear="";S.all=false;S.name=nm;save();e.target.textContent="Cleared";e.target.dataset.sure="";return}e.target.dataset.sure=1;e.target.textContent="Tap again to clear"};
+  $("tDone").onclick=()=>{$("teachM").classList.remove("on");home()};
+}
+
+setIcons();home();
+}
+</script>
+<script src="/bem-ink.js" defer></script>
+</body>
+</html>
