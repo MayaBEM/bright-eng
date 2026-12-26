@@ -100,10 +100,43 @@ form label{display:flex;flex-direction:column;gap:4px;font-weight:700}
 form input{font:inherit;font-size:16px;min-height:46px;padding:0 14px;border:1px solid var(--line);border-radius:13px;background:var(--soft);color:var(--ink);width:100%}
 .btn.main{background:var(--green)}
 .err{color:#a23b2a;margin:0;font-weight:700}
+html,body{overscroll-behavior-y:contain}
+#news{background:#ff914d;color:#2b1a10;font-weight:700;text-align:center;border-radius:14px;padding:10px 14px;margin:0 0 12px}
+#ptr{position:fixed;top:calc(env(safe-area-inset-top) + 8px);left:50%;width:44px;height:44px;margin-left:-22px;border-radius:50%;background:#fff;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;z-index:50;visibility:hidden;transform:translateY(-80px)}
+#ptr i{display:block;width:24px;height:24px;border-radius:50%;border:3px solid #ffd9c2;border-top-color:#f26a1b;box-sizing:border-box}
+#ptr.spin i{animation:ptrspin .8s linear infinite}
+@keyframes ptrspin{to{transform:rotate(360deg)}}
+/* phone: five tiles to a row, and smaller cards so five or six jobs fit on one screen. Nothing is cut: text only wraps. */
+@media (max-width:599px){
+  .wrap{padding:env(safe-area-inset-top) 12px calc(84px + env(safe-area-inset-bottom))}
+  header{padding:10px 0 4px}
+  header h1{font-size:22px}
+  .search{min-height:40px;padding:6px 14px;margin:0 0 4px}
+  .sum{font-size:15px;padding:4px 0 0}
+  .hl{padding:2px 12px}
+  .grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px 2px;padding:10px 0 10px}
+  .cell{width:auto;gap:3px;font-size:11px;line-height:1.45;overflow-wrap:normal}
+  .ico{width:50px;height:50px}
+  .tabs{margin:0 0 8px;padding:3px}
+  .tabs button{min-height:38px;font-size:14px}
+  .col{padding:6px;border-radius:16px}
+  .cards{gap:6px}
+  .card{gap:6px 9px;padding:9px 10px;border-radius:13px}
+  .thumb{width:38px;height:38px;margin-top:2px}
+  .thumb.cover{width:42px;height:42px}
+  .thumb.cover img{border-radius:7px}
+  .title{font-size:14.5px;line-height:1.45}
+  .why{font-size:12.5px;line-height:1.45;margin-top:0}
+  .meta{gap:2px 8px;font-size:11.5px;margin-top:2px}
+  .tag{padding:0 8px;line-height:1.7;border-radius:7px}
+  .acts{gap:6px}
+  .acts .btn{min-height:32px;padding:2px 8px;font-size:12.5px;border-radius:10px}
+}
 [hidden]{display:none!important}
 </style></head><body>
 <div class="wrap">
 <header><h1>กล่องส่งงาน</h1><span id="stamp"></span></header>
+<div id="news" role="status" hidden></div><div id="ptr" aria-hidden="true"><i></i></div>
 <input id="q" class="search" type="search" placeholder="ค้นหาชื่องาน" aria-label="ค้นหาชื่องาน" enterkeyhint="search" autocomplete="off">
 <main id="view"><p class="msg">กำลังโหลด</p></main>
 </div>
@@ -352,19 +385,52 @@ async function refresh(tell){
     if(!cached)stamp();
     if(tell){
       const n=ready?[...items.map(i=>'i'+i.id),...todos.map(t=>'t'+t.id)].filter(k=>!had.has(k)).length:0;
-      say(cached?'ยังโหลดของใหม่ไม่ได้ กดอีกครั้ง':n?'มีใหม่ '+n+' เรื่อง':'ไม่มีอะไรใหม่',false);
+      news(cached?'ยังโหลดของใหม่ไม่ได้ กดอีกครั้ง':n?'มีใหม่ '+n+' เรื่อง':'ไม่มีอะไรใหม่',false);
     }
-  }catch(e){if(tell)say('โหลดไม่ได้ กดอีกครั้ง',false)}
+  }catch(e){if(tell)news('โหลดไม่ได้ กดอีกครั้ง',false)}
   busy=false;
 }
 const back=()=>{if(!document.hidden&&Date.now()-lastLoad>20000)refresh(false)};
 document.addEventListener('visibilitychange',back);
 window.addEventListener('focus',back);
 window.addEventListener('pageshow',back);
-/* pull down from the top to refresh, where the app around the page lets the gesture through */
-let y0=null;
-document.addEventListener('touchstart',e=>{y0=window.scrollY<=0&&e.touches.length===1?e.touches[0].clientY:null},{passive:true});
-document.addEventListener('touchend',e=>{if(y0!==null&&window.scrollY<=0&&e.changedTouches[0].clientY-y0>110)refresh(true);y0=null},{passive:true});
+/* orange notice under the header: says what a refresh found */
+let newsTimer=null;
+function news(text){const n=$('news');n.textContent=text;n.hidden=false;clearTimeout(newsTimer);newsTimer=setTimeout(()=>{n.hidden=true},6000)}
+
+/* pull down from the top: a circle follows the finger and spins while the database is read again.
+   A home-screen app on iPhone has no pull-to-refresh of its own, so the page does it. */
+let pull=null,pulling=false;
+function ring(y,turn){
+  const p=$('ptr');
+  p.style.visibility=y===null?'hidden':'visible';
+  p.style.transform='translateY('+(y===null?-80:y)+'px)';
+  p.firstElementChild.style.transform=turn?'rotate('+turn+'deg)':'';
+}
+document.addEventListener('touchstart',e=>{
+  pull=!pulling&&session&&window.scrollY<=0&&e.touches.length===1?{x:e.touches[0].clientX,y:e.touches[0].clientY,d:0}:null;
+},{passive:true});
+/* not passive: the page must hold the gesture, or iPhone only bounces the screen */
+document.addEventListener('touchmove',e=>{
+  if(!pull)return;
+  const dx=e.touches[0].clientX-pull.x,dy=e.touches[0].clientY-pull.y;
+  if(!pull.d&&(dy<=0||Math.abs(dx)>dy)){if(dy<0||Math.abs(dx)>10)pull=null;return}
+  if(e.cancelable)e.preventDefault();
+  pull.d=Math.max(dy,1);
+  ring(Math.min(pull.d*0.5,70)-60,pull.d*3);
+},{passive:false});
+document.addEventListener('touchcancel',()=>{pull=null;if(!pulling)ring(null)},{passive:true});
+document.addEventListener('touchend',async()=>{
+  const d=pull?pull.d:0;pull=null;
+  if(!d)return;
+  if(d<90){ring(null);return}
+  pulling=true;ring(8);$('ptr').classList.add('spin');$('news').hidden=true;
+  const seenTurning=new Promise(r=>setTimeout(r,800));
+  /* a reload that started by itself must finish first, or this pull would show nothing */
+  while(busy)await new Promise(r=>setTimeout(r,100));
+  await refresh(true);await seenTurning;
+  $('ptr').classList.remove('spin');ring(null);pulling=false;
+},{passive:true});
 
 document.addEventListener('input',e=>{
   if(e.target.id!=='q')return;
