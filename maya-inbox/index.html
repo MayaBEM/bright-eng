@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="th"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>กล่องส่งงาน</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="กล่องส่งงาน">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#ffffff">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png?v=2">
+<link rel="icon" href="img/icon-192.png?v=2">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#ffffff;--ink:#323835;--mute:#666e69;--line:#e2e7e3;--fill:#f0f2f1;--soft:#f5f7f5;--green:#c9ebcd;--green-edge:#8fcc99}
+*{box-sizing:border-box;min-width:0}
+html{overflow-x:hidden;background:var(--bg)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 Anuphan,-apple-system,BlinkMacSystemFont,"Noto Sans Thai",system-ui,sans-serif;overflow-wrap:anywhere;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1800px;margin:0 auto;padding:0 16px 96px}
+button,a.btn{font:inherit;color:var(--ink);cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:focus-visible,a:focus-visible{outline:3px solid var(--green-edge);outline-offset:2px}
+h1,h2,p{margin:0;line-height:1.5}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:20px 0 8px}
+header h1{font-size:28px;font-weight:700}
+#stamp{color:var(--mute);font-size:13px;margin-right:auto}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:42px;min-width:64px;padding:4px 16px;border:1px solid transparent;border-radius:13px;background:var(--fill);color:var(--ink);font-weight:700;font-size:14.5px;text-decoration:none;text-align:center;line-height:1.4}
+.search{display:block;width:100%;min-height:48px;margin:2px 0 6px;padding:8px 16px;border:1px solid var(--line);border-radius:15px;background:var(--soft);color:var(--ink);font:16px/1.5 Anuphan,-apple-system,BlinkMacSystemFont,"Noto Sans Thai",system-ui,sans-serif;-webkit-appearance:none;appearance:none}
+.search:focus{outline:3px solid var(--green-edge);outline-offset:1px;background:var(--bg)}
+.sum{padding:8px 0 4px;font-size:18px;font-weight:700}
+.hl{display:inline-block;background:var(--green);border-radius:12px;padding:4px 14px;line-height:1.7}
+.grid{display:flex;flex-wrap:wrap;gap:16px 12px;padding:18px 0 20px}
+.cell{width:70px;display:flex;flex-direction:column;align-items:center;gap:6px;padding:0;border:0;background:transparent;font-size:12px;line-height:1.5;text-align:center}
+.ico{position:relative;display:block;width:58px;height:58px;flex:none}
+.art{display:flex;align-items:center;justify-content:center;width:100%;height:100%;overflow:hidden;border-radius:23%;background:#fff;border:1px solid var(--line)}
+.art img{display:block;width:100%;height:100%;object-fit:contain}
+.badge{position:absolute;top:-7px;right:-8px;min-width:23px;height:23px;padding:0 6px;border-radius:12px;background:var(--green);border:2px solid var(--bg);color:var(--ink);font-size:12.5px;font-weight:700;line-height:19px;text-align:center}
+.bg-ebook img{width:86%;height:86%}
+.bg-lib{background:#ff914d}
+.bg-lib img{object-fit:cover}
+.bg-teach{background:#fdf4e1}
+/* the shop mark is white on black, so it is flipped to dark grey on white */
+.bg-shop{background:#000}
+.bg-shop img{object-fit:cover}
+.bg-other{background:var(--soft)}
+.tptword{font-weight:700}
+.tabs{display:flex;gap:4px;margin:4px 0 10px;padding:4px;border-radius:16px;background:var(--fill);position:sticky;top:6px;z-index:2}
+.tabs button{flex:1;min-height:44px;padding:2px 4px;border:0;border-radius:12px;background:transparent;font-size:15px}
+.tabs button[aria-pressed=true]{background:var(--green);font-weight:700}
+.board{display:block}
+.col{display:none;background:var(--soft);border-radius:22px;padding:12px}
+.col.on{display:block}
+.col h2{display:none;font-size:19px;font-weight:700;padding:6px 6px 12px}
+.col h2 b{display:inline-block;margin-left:6px;padding:0 10px;border-radius:12px;background:var(--green);font-size:15px;line-height:1.8}
+.cards{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:12px;align-items:start}
+.card{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-start;padding:16px;border:1px solid var(--line);border-radius:18px;background:var(--bg)}
+.thumb{width:52px;height:52px;display:block;flex:none;margin-top:3px}
+.thumb.cover{width:60px;height:60px}
+.thumb.cover img{width:100%;height:100%;object-fit:contain;display:block;border-radius:10px}
+.info{flex:1 1 0;display:block}
+.title{display:block;font-size:17px;font-weight:700;line-height:1.6}
+.why{display:block;color:var(--mute);font-size:14px;line-height:1.65;margin-top:2px}
+.meta{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;color:var(--mute);font-size:13px;margin-top:8px}
+.tag{display:inline-block;padding:1px 10px;border-radius:9px;line-height:1.8;color:var(--ink);font-weight:700}
+.tag.reply{background:var(--green)}
+.tag.look,.tag.fyi{background:var(--fill)}
+.acts{display:flex;flex-wrap:wrap;gap:8px;flex:1 0 100%}
+.acts .btn{flex:1 0 auto;min-width:64px;padding:4px 10px;white-space:nowrap}
+.btn.copy{background:var(--bg);border-color:var(--line)}
+.btn.read{background:var(--green)}
+.btn.copy.ok{background:var(--green);border-color:var(--green-edge)}
+.urlbox{display:block;flex:1 0 100%;color:var(--mute);font-size:13px}
+textarea.url{display:block;width:100%;resize:none;margin-top:4px;padding:8px 10px;border:2px solid var(--green-edge);border-radius:12px;background:var(--bg);color:var(--ink);font:16px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;overflow-wrap:anywhere;word-break:break-all;-webkit-user-select:all;user-select:all}
+.more{display:flex;margin:14px auto 4px;min-width:140px;background:var(--bg);border-color:var(--line)}
+.bar{display:flex;align-items:center;gap:10px;padding:10px 0}
+.bar h2{font-size:21px;font-weight:700;margin-right:auto}
+.bar .btn::before{content:"‹";font-size:22px;line-height:1;margin-right:6px}
+.bar .ico{width:48px;height:48px;margin-right:8px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;padding:6px 0 14px}
+.chips a{display:flex;align-items:center;min-height:36px;padding:2px 14px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);text-decoration:none;font-size:13.5px;font-weight:700}
+.msg{color:var(--mute);padding:12px 6px;margin:0}
+.foot{margin-top:24px;color:var(--mute);font-size:13px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.pop{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));max-width:520px;margin:0 auto;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:center;padding:10px 14px;border:1px solid var(--green-edge);border-radius:16px;background:var(--green);color:var(--ink);font-size:14.5px;font-weight:700;z-index:3}
+.pop .btn{background:var(--bg)}
+@media (max-width:899px){
+  .board.searching .col{display:block;margin-top:12px}
+  .board.searching .col h2{display:block}
+  .board.searching .col.none{display:none}
+}
+@media (min-width:900px){
+  .tabs{display:none}
+  .board{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;align-items:start}
+  .col{display:block}
+  .col h2{display:block}
+}
+.wrap{padding:env(safe-area-inset-top) 14px calc(96px + env(safe-area-inset-bottom))}
+form{display:flex;flex-direction:column;gap:12px;max-width:360px;margin:24px auto;padding:20px;border:1px solid var(--line);border-radius:20px;background:var(--bg)}
+form label{display:flex;flex-direction:column;gap:4px;font-weight:700}
+form input{font:inherit;font-size:16px;min-height:46px;padding:0 14px;border:1px solid var(--line);border-radius:13px;background:var(--soft);color:var(--ink);width:100%}
+.btn.main{background:var(--green)}
+.err{color:#a23b2a;margin:0;font-weight:700}
+[hidden]{display:none!important}
+</style></head><body>
+<div class="wrap">
+<header><h1>กล่องส่งงาน</h1><span id="stamp"></span></header>
+<input id="q" class="search" type="search" placeholder="ค้นหาชื่องาน" aria-label="ค้นหาชื่องาน" enterkeyhint="search" autocomplete="off">
+<main id="view"><p class="msg">กำลังโหลด</p></main>
+</div>
+<div class="pop" id="undo" hidden role="status"><span id="undo-text"></span><button type="button" class="btn" data-act="undo">เอากลับ</button></div>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const https=u=>/^https:\/\//.test(u||'');
+
+const LANES={
+ lib:{name:'คลังสื่อ',img:'img/bem-orange.jpg'},
+ ebook:{name:'อีบุ๊ก',img:'img/bem.png'},
+ tpt:{name:'ใบงาน TPT',img:'img/other.svg'},
+ teach:{name:'งานสอน',img:'img/other.svg'},
+ shop:{name:'ร้านเสื้อผ้า',img:'img/meijiiya.jpg'},
+ beauty:{name:'บิวตี้รีวิว',img:'img/other.svg'},
+ other:{name:'เว็บและอื่น ๆ',img:'img/other.svg'}
+};
+const TILES=['lib','ebook','tpt','teach','shop','beauty'];
+
+let TOOLS={};
+
+/* lane of a delivered item, worked out when shown; old entries are never rewritten */
+function laneOf(i){
+  const t=i.title||'', c=i.category||'', u=i.url||'';
+  if(/meijiiya|เมจิยา|shopee|เสื้อผ้า|ประมูล/i.test(t+' '+c)) return 'shop';
+  if(/เมวิส|mavis|mayvis|เรตการ์ด|rate card|spark|บิวตี้/i.test(t+' '+c)) return 'beauty';
+  if(/^(อีบุ๊ก|ตัวอ่านอีบุ๊ก|ขึ้นร้านอีบุ๊ก)|Oxford 3000|Word Desk/i.test(t)&&c!=='คลิป'&&!/HeyGen/i.test(t)) return 'ebook';
+  if(/^คลังสื่อ|ขึ้นคลังสื่อ|แก้ในคลังสื่อ|^ปกเกม|สำหรับคลังสื่อ/.test(t)||/[?&]material=/.test(u)) return 'lib';
+  if(c==='TPT'||/^TPT|ภาพปก TPT/.test(t)) return 'tpt';
+  if(c==='เว็บแอปสอน'||c==='งานสอน'||/โมชิ|kraken|ผู้ปกครอง|รายงานนักเรียน/i.test(t)) return 'teach';
+  if(c==='ข้อสอบ'||/คลังสื่อ/.test(t)||/brightengmath\.com\/library/.test(u)) return 'lib';
+  if(/อีบุ๊ก|e-?book|planner|ชั้นหนังสือ|ปกใหม่|ปกตัวอย่าง/i.test(t+' '+c)||/\/ebooks\//.test(u)) return 'ebook';
+  if(/ข้อสอบ|O-NET|SEAMO|Olympiad|Mock/i.test(t)) return 'lib';
+  return 'other';
+}
+
+const months=['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
+/* all times are shown in Bangkok, whatever the device says */
+const TZ=7*3600e3;
+const pad=n=>String(n).padStart(2,'0');
+const when=v=>{if(!v)return null;const x=new Date(/^\d{4}-\d{2}-\d{2}$/.test(v)?v+'T12:00:00+07:00':v);return isNaN(x)?null:x};
+const bkk=x=>new Date(x.getTime()+TZ);
+const dayKey=x=>bkk(x).toISOString().slice(0,10);
+const shortDate=x=>bkk(x).getUTCDate()+' '+months[bkk(x).getUTCMonth()];
+const clock=x=>pad(bkk(x).getUTCHours())+':'+pad(bkk(x).getUTCMinutes());
+function timeText(raw){
+  const x=when(raw);if(!x)return '';
+  const day=dayKey(x)===dayKey(new Date())?'วันนี้':dayKey(x)===dayKey(new Date(Date.now()-864e5))?'เมื่อวาน':shortDate(x);
+  return /^\d{4}-\d{2}-\d{2}$/.test(raw)?day:day+' '+clock(x)+' น.';
+}
+
+/* TPT products show their own cover; the pictures live in the private database */
+let assets={};
+const coverOf=x=>assets[x.pic]||(/^data:image\//.test(x.pic||'')?x.pic:'');
+
+/* to-dos added in the first batch share this time, which is not when anything was sent */
+const BATCH='2026-12-24T16:00:00+07:00';
+/* unread tracking starts today, so old work does not all light up */
+const TRACK=Date.parse('2026-12-24T00:00:00+07:00');
+
+let items=[],todos=[];
+let gotItems=false,gotTodos=false,failItems=false,failTodos=false;
+let route={v:'home'},tab='todo',page=20;
+let copied='',shown='',copyTimer=null,q='';
+/* search looks at the name and the short description, every word typed must be there */
+function found(x){
+  if(!q)return true;
+  const text=[x.title,x.note,x.why,x.category,LANES[laneId(x.lane)].name].join(' ').toLowerCase();
+  return q.split(/\s+/).every(w=>text.includes(w));
+}
+
+/* three columns: ต้องทำ (waiting on her), รอดู (delivered, not read), เสร็จแล้ว (everything else) */
+const isTodo=t=>!t.done&&!t.dropped&&!t.read;
+/* work sent before tracking began counts as already seen; nothing moves out of รอดู by getting old */
+function isLook(x){if(x.seen)return false;const a=when(x.at);return a?a.getTime()>=TRACK:x.seen===false}
+const isNewTodo=t=>{const a=when(t.at);return t.at!==BATCH&&!t.seen&&!!a&&Date.now()-a.getTime()<3*864e5};
+function sortTodo(a,b){
+  const na=isNewTodo(a),nb=isNewTodo(b);
+  if(na!==nb)return na?-1:1;
+  const da=a.due||'9999',dbb=b.due||'9999';
+  if(da!==dbb)return da<dbb?-1:1;
+  const ra=a.rank??50,rb=b.rank??50;
+  if(ra!==rb)return ra-rb;
+  return (when(b.at)?.getTime()||0)-(when(a.at)?.getTime()||0);
+}
+const laneId=l=>Object.hasOwn(LANES,l)?l:'other';
+const inLane=(l,x)=>!l||laneId(x.lane)===l;
+const lastTouch=x=>when(x.readAt||x.doneAt||x.seenAt||x.at)?.getTime()||0;
+function lists(l){
+  const todo=todos.filter(t=>isTodo(t)&&inLane(l,t)).sort(sortTodo);
+  const look=items.filter(i=>isLook(i)&&inLane(l,i));
+  const done=[
+    ...todos.filter(t=>!isTodo(t)&&inLane(l,t)).map(x=>({kind:'todo',x})),
+    ...items.filter(i=>!isLook(i)&&inLane(l,i)).map(x=>({kind:'items',x}))
+  ].sort((a,b)=>lastTouch(b.x)-lastTouch(a.x));
+  return {todo,look,done};
+}
+const count=l=>{const c=lists(l);return c.todo.length+c.look.length};
+
+const icon=l=>`<span class="art bg-${l}"><img src="${LANES[l].img}" alt=""></span>`;
+function thumb(x,l){
+  const c=coverOf(x);
+  if(c)return `<span class="thumb cover"><img src="${esc(c)}" alt="" loading="lazy"></span>`;
+  /* the TPT job picture is one product's cover, so a product without its own cover gets plain letters */
+  return `<span class="thumb">${l==='tpt'?'<span class="art bg-tpt tptword">TPT</span>':icon(l)}</span>`;
+}
+
+const TAGS={reply:'รอเธอตอบ',look:'รอเธอดู',fyi:'แค่แจ้งให้รู้'};
+function card(kind,x,col){
+  const l=laneId(x.lane),path=kind+'/'+esc(x.id),link=https(x.url);
+  const tag=col==='todo'?'reply':col==='look'?(link?'look':'fyi'):'';
+  const d=kind==='todo'?when(x.due):null,a=when(x.at);
+  const time=d?'ภายใน '+shortDate(d):a&&x.at!==BATCH?timeText(x.at):'';
+  /* without a link there is nothing to open, so the card says what it is about */
+  const extra=!link&&col!=='done'?(x.why||x.note||''):'';
+  const open=link?`<a class="btn${col==='done'?'':' main'}" href="${esc(x.url)}" target="_blank" rel="noopener" data-seen="${path}">เปิด</a>`:'';
+  let mark='';
+  if(col!=='done')mark=`<button type="button" class="btn read" data-act="read" data-path="${path}">อ่านแล้ว</button>`;
+  else if(kind==='todo'?x.read&&!x.done&&!x.dropped:x.seen&&!!a&&a.getTime()>=TRACK)mark=`<button type="button" class="btn" data-act="unread" data-path="${path}">เอากลับ</button>`;
+  /* one tap copies the link; if the browser refuses, the link is shown already selected */
+  const copy=link?`<button type="button" class="btn copy${copied===path?' ok':''}" data-act="copy" data-path="${path}">${copied===path?'คัดลอกแล้ว':'คัดลอกลิงก์'}</button>`:'';
+  const box=link&&shown===path?`<span class="urlbox"><span>แตะค้างที่ลิงก์แล้วเลือกคัดลอก</span><textarea class="url" readonly rows="3">${esc(x.url)}</textarea></span>`:'';
+  return `<li class="card">${thumb(x,l)}<div class="info"><span class="title">${esc(x.title)}</span>${extra?`<span class="why">${esc(extra)}</span>`:''}<span class="meta">${tag?`<span class="tag ${tag}">${TAGS[tag]}</span>`:''}${time?`<span>${esc(time)}</span>`:''}</span></div>${open||mark?`<span class="acts">${open}${copy}${mark}</span>`:''}${box}</li>`;
+}
+
+const COLS=[['todo','ต้องทำ','ไม่มีเรื่องที่ต้องทำ'],['look','รอดู','ดูครบแล้ว'],['done','เสร็จแล้ว','ยังไม่มี']];
+function board(l){
+  const c=lists(l);
+  if(q){c.todo=c.todo.filter(found);c.look=c.look.filter(found);c.done=c.done.filter(e=>found(e.x))}
+  const ready={todo:loading(gotTodos,failTodos),look:loading(gotItems,failItems)};
+  ready.done=ready.todo||ready.look;
+  const tabs=`<div class="tabs">${COLS.map(([k,name])=>`<button type="button" class="t-${k}" data-act="tab" data-tab="${k}" aria-pressed="${tab===k}">${name}${k!=='done'&&!ready[k]?` <b>${c[k].length}</b>`:''}</button>`).join('')}</div>`;
+  const cols=COLS.map(([k,name,empty])=>{
+    let body=ready[k];
+    if(!body){
+      const list=c[k];
+      body=list.length?`<ul class="cards">${list.map(e=>k==='done'?card(e.kind,e.x,k):card(k==='todo'?'todo':'items',e,k)).join('')}</ul>`:`<p class="msg">${empty}</p>`;
+    }
+    return `<section class="col c-${k}${tab===k?' on':''}${q&&!c[k].length&&!ready[k]?' none':''}"><h2>${name}${k!=='done'&&!ready[k]?` <b>${c[k].length}</b>`:''}</h2>${body}</section>`;
+  }).join('');
+  if(!q)return tabs+`<div class="board">${cols}</div>`;
+  /* while searching, phones show all three columns together so no match hides behind a tab */
+  const n=c.todo.length+c.look.length+c.done.length,wait=ready.todo||ready.look;
+  return (wait?'':`<p class="sum">${n?`<span class="hl">เจอ ${n} เรื่อง</span>`:'ไม่เจอชื่อนี้ ลองพิมพ์คำอื่น'}</p>`)+`<div class="board searching">${cols}</div>`;
+}
+const loading=(got,fail)=>fail?'<p class="msg">โหลดไม่ได้ ดึงจอลงอีกครั้ง</p>':!got?'<p class="msg">กำลังโหลด</p>':'';
+const badgeSpan=n=>n?`<span class="badge">${n}</span>`:'';
+function grid(){
+  return `<nav class="grid">${[...TILES,'other'].map(l=>`<button type="button" class="cell" data-act="lane" data-lane="${l}"><span class="ico">${icon(l)}${badgeSpan(count(l))}</span><span>${l==='other'?'อื่น ๆ':LANES[l].name}</span></button>`).join('')}</nav>`;
+}
+function home(){
+  const n=count('');
+  const sum=gotItems&&gotTodos?`<p class="sum">${n?`<span class="hl">ยังไม่อ่าน ${n} เรื่อง</span>`:'<span class="hl ok">อ่านครบแล้ว</span>'}</p>`:'';
+  if(q)return board('');
+  return sum+grid()+board('')+`<p class="foot"><button type="button" class="btn" data-act="import">Import</button><button type="button" class="btn" data-act="signout">Sign out</button><input type="file" id="file" accept=".json,application/json" hidden></p>`;
+}
+function laneView(l){
+  const n=count(l);
+  return `<div class="bar"><button type="button" class="btn" data-act="home">Back</button><h2>${LANES[l].name}</h2><span class="ico">${icon(l)}${badgeSpan(n)}</span></div>`
+   +`<div class="chips">${(TOOLS[l]||[]).map(([t,u])=>`<a href="${u}" target="_blank" rel="noopener">${esc(t)}</a>`).join('')}</div>`
+   +board(l);
+}
+function render(){
+  if(!session)return;
+  $('view').innerHTML=route.v==='lane'?laneView(route.l):home();
+  if(shown)selectUrl();
+}
+function selectUrl(){
+  const t=document.querySelector&&document.querySelector('.col.on textarea.url, textarea.url');
+  if(t){t.focus({preventScroll:true});t.select();t.setSelectionRange(0,t.value.length)}
+}
+/* older way of copying, for browsers that block the clipboard call */
+function oldCopy(text){
+  try{
+    const t=document.createElement('textarea');t.value=text;t.readOnly=true;t.style.cssText='position:fixed;top:0;left:0;opacity:0';
+    document.body.appendChild(t);t.focus({preventScroll:true});t.select();t.setSelectionRange(0,text.length);
+    const ok=document.execCommand('copy');t.remove();return ok;
+  }catch(e){return false}
+}
+function copyDone(path){
+  copied=path;shown='';render();say('คัดลอกแล้ว',false);
+  clearTimeout(copyTimer);copyTimer=setTimeout(()=>{copied='';render()},2500);
+}
+function copyFailed(path){copied='';shown=path;render();say('คัดลอกเองไม่ได้ ลิงก์อยู่ใต้ปุ่ม',false)}
+function copyLink(path){
+  const {x}=find(path);
+  if(!x||!https(x.url))return;
+  const clip=typeof navigator!=='undefined'&&navigator.clipboard&&navigator.clipboard.writeText;
+  if(!clip){oldCopy(x.url)?copyDone(path):copyFailed(path);return}
+  navigator.clipboard.writeText(x.url).then(()=>copyDone(path),()=>{oldCopy(x.url)?copyDone(path):copyFailed(path)});
+}
+function go(r){route=r;page=20;tab='todo';shown='';copied='';q='';$('q').value='';render();window.scrollTo(0,0)}
+
+let last=null,timer=null;
+function say(text,canUndo){
+  $('undo-text').textContent=text;$('undo').querySelector('button').hidden=!canUndo;$('undo').hidden=false;
+  clearTimeout(timer);timer=setTimeout(()=>{$('undo').hidden=true},canUndo?7000:3000);
+}
+const find=path=>{const i=path.indexOf('/'),col=path.slice(0,i),id=path.slice(i+1);return {col,id,x:(col==='todo'?todos:items).find(v=>v.id===id)}};
+/* อ่านแล้ว: a delivered item becomes seen. A to-do becomes read, which is not the same as done,
+   so other sessions can still tell that she has not confirmed the step itself. */
+async function setRead(path,on,tell){
+  const {col,id,x}=find(path);
+  if(!x)return;
+  
+  const at=on?new Date().toISOString():null;
+  const change=col==='todo'?{read:on,readAt:at,readBy:on?'maya':null}:{seen:on,seenAt:at};
+  const before=Object.fromEntries(Object.keys(change).map(k=>[k,x[k]]));
+  Object.assign(x,change);render();
+  try{await db.collection(col).doc(id).update(change)}
+  catch(e){Object.assign(x,before);render();say('บันทึกไม่ได้ ลองอีกครั้ง',false);return}
+  if(tell){last={path,on};say((on?'ย้ายไปเสร็จแล้ว: ':'เอากลับแล้ว: ')+x.title,true)}
+}
+function undo(){
+  if(!last)return;
+  const {path,on}=last;last=null;$('undo').hidden=true;
+  setRead(path,!on,false);
+}
+/* opening a delivered item counts as reading it; opening a to-do does not clear it */
+async function markSeen(path){
+  const {col,id,x}=find(path);
+  if(!x||(x.seen&&x.seenAt))return;
+  const before=[x.seen,x.seenAt],at=new Date().toISOString();
+  x.seen=true;x.seenAt=at;render();
+  try{await db.collection(col).doc(id).update({seen:true,seenAt:at})}catch(e){[x.seen,x.seenAt]=before;render()}
+}
+
+const toItem=x=>{const v=x.data();const i={...v,id:x.id,url:v.url||v.link||'',at:v.at||v.when||v.date||''};i.lane=laneOf(i);return i};
+function setItems(s){gotItems=true;failItems=false;items=s.docs.map(toItem).sort((a,b)=>(when(b.at)?.getTime()||0)-(when(a.at)?.getTime()||0))}
+function setTodos(s){gotTodos=true;failTodos=false;todos=s.docs.map(x=>({...x.data(),id:x.id}))}
+const stamp=()=>{$('stamp').textContent='อัปเดต '+clock(new Date())};
+
+let busy=false,lastLoad=Date.now();
+async function refresh(tell){
+  if(busy)return;
+  if(!session)return;
+  busy=true;
+  const had=new Set([...items.map(i=>'i'+i.id),...todos.map(t=>'t'+t.id)]),ready=gotItems&&gotTodos;
+  try{
+    const limit=new Promise((_,no)=>setTimeout(()=>no(new Error('timeout')),10000));
+    const [a,c]=await Promise.race([Promise.all([db.collection('items').get(),db.collection('todo').get()]),limit]);
+    const cached=(a.metadata&&a.metadata.fromCache)||(c.metadata&&c.metadata.fromCache);
+    setItems(a);setTodos(c);lastLoad=Date.now();render();
+    if(!cached)stamp();
+    if(tell){
+      const n=ready?[...items.map(i=>'i'+i.id),...todos.map(t=>'t'+t.id)].filter(k=>!had.has(k)).length:0;
+      say(cached?'ยังโหลดของใหม่ไม่ได้ กดอีกครั้ง':n?'มีใหม่ '+n+' เรื่อง':'ไม่มีอะไรใหม่',false);
+    }
+  }catch(e){if(tell)say('โหลดไม่ได้ กดอีกครั้ง',false)}
+  busy=false;
+}
+const back=()=>{if(!document.hidden&&Date.now()-lastLoad>20000)refresh(false)};
+document.addEventListener('visibilitychange',back);
+window.addEventListener('focus',back);
+window.addEventListener('pageshow',back);
+/* pull down from the top to refresh, where the app around the page lets the gesture through */
+let y0=null;
+document.addEventListener('touchstart',e=>{y0=window.scrollY<=0&&e.touches.length===1?e.touches[0].clientY:null},{passive:true});
+document.addEventListener('touchend',e=>{if(y0!==null&&window.scrollY<=0&&e.changedTouches[0].clientY-y0>110)refresh(true);y0=null},{passive:true});
+
+document.addEventListener('input',e=>{
+  if(e.target.id!=='q')return;
+  q=e.target.value.trim().toLowerCase();page=20;shown='';render();
+});
+document.addEventListener('click',e=>{
+  const s=e.target.closest('[data-seen]');
+  if(s){const p=s.dataset.seen;setTimeout(()=>markSeen(p),300);return}
+  const b=e.target.closest('[data-act]');if(!b)return;
+  const a=b.dataset.act;
+  if(a==='home')go({v:'home'});
+  else if(a==='lane')go({v:'lane',l:b.dataset.lane});
+  else if(a==='tab'){tab=b.dataset.tab;page=20;render()}
+  else if(a==='copy')copyLink(b.dataset.path);
+  else if(a==='read')setRead(b.dataset.path,true,true);
+  else if(a==='unread')setRead(b.dataset.path,false,true);
+  else if(a==='signout')signOut();
+  else if(a==='import')$('file').click();
+  else if(a==='undo')undo();
+});
+
+/* sign-in and data: the database answers only the owner's account */
+const BASE='https://nsvsuzsfhznfiwhatluj.supabase.co', KEY='sb_publishable_mUtJglarrFi8WDxKJV-byw_ZpgCscwh';
+const STORE='inbox_session';
+let session=null;
+try{session=JSON.parse(localStorage.getItem(STORE))}catch(e){}
+const keep=s=>{session=s;try{s?localStorage.setItem(STORE,JSON.stringify(s)):localStorage.removeItem(STORE)}catch(e){}};
+
+async function token(grant,body){
+  const r=await fetch(BASE+'/auth/v1/token?grant_type='+grant,{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify(body)});
+  if(!r.ok){const e=new Error('auth');e.status=r.status;throw e}
+  const j=await r.json();
+  keep({access_token:j.access_token,refresh_token:j.refresh_token,expires_at:Date.now()+j.expires_in*1000});
+}
+let renewing=null;
+function renew(){
+  if(!renewing)renewing=token('refresh_token',{refresh_token:session.refresh_token})
+    .catch(e=>{if(e.status===400||e.status===401||e.status===403){keep(null);showLogin()}throw e})
+    .finally(()=>{renewing=null});
+  return renewing;
+}
+async function rest(path,opt={},again=true){
+  if(!session)throw new Error('signed out');
+  if(session.expires_at-Date.now()<60000)await renew();
+  const r=await fetch(BASE+'/rest/v1/'+path,{...opt,cache:'no-store',headers:{apikey:KEY,Authorization:'Bearer '+session.access_token,'Content-Type':'application/json',...opt.headers}});
+  if(r.status===401&&again){await renew();return rest(path,opt,false)}
+  if(!r.ok)throw new Error('request '+r.status);
+  return r.status===204||r.status===201?null:r.json();
+}
+
+const COLUMN={seen:'seen',seenAt:'seen_at',done:'done',dropped:'dropped',doneAt:'done_at',doneBy:'done_by',read:'read',readAt:'read_at',readBy:'read_by'};
+async function patch(col,id,fields){
+  const body=Object.fromEntries(Object.entries(fields).map(([k,v])=>[COLUMN[k],v]));
+  const rows=await rest('inbox_'+col+'?id=eq.'+encodeURIComponent(id),{method:'PATCH',headers:{Prefer:'return=representation'},body:JSON.stringify(body)});
+  if(!rows.length)throw new Error('not saved');
+}
+const merged=(col,r)=>({...r.data,seen:r.seen,seenAt:r.seen_at,...(col==='todo'?{done:r.done,dropped:r.dropped,read:r.read,readAt:r.read_at,readBy:r.read_by}:{})});
+const db={
+  collection:col=>({
+    get:async()=>({docs:(await rest('inbox_'+col+'?select=*')).map(r=>({id:r.id,data:()=>merged(col,r)}))}),
+    doc:id=>({update:f=>patch(col,id,f)})
+  }),
+  doc:p=>({update:f=>patch(p.slice(0,p.indexOf('/')),p.slice(p.indexOf('/')+1),f)})
+};
+
+async function loadExtras(){
+  const [tools,pics]=await Promise.all([rest('inbox_tools?select=*&order=lane,pos'),rest('inbox_assets?select=name,mime,b64')]);
+  TOOLS={};for(const t of tools)if(https(t.url))(TOOLS[t.lane]=TOOLS[t.lane]||[]).push([t.label,esc(t.url)]);
+  assets={};for(const a of pics)assets[a.name]='data:'+a.mime+';base64,'+a.b64;
+  for(const l of ['tpt','teach','beauty'])if(assets['lane-'+l])LANES[l].img=assets['lane-'+l];
+}
+async function start(){
+  $('q').hidden=false;
+  render();
+  try{await loadExtras()}catch(e){}
+  await refresh(false);
+  if(session&&!gotItems){failItems=failTodos=true;render()}
+}
+function showLogin(message){
+  $('q').hidden=true;$('stamp').textContent='';$('undo').hidden=true;
+  $('view').innerHTML=`<form id="login"><h2>เข้าสู่ระบบ</h2><label>อีเมล<input type="email" name="email" autocomplete="username" required></label><label>รหัสผ่าน<input type="password" name="password" autocomplete="current-password" required></label><button class="btn main">Sign in</button>${message?`<p class="err">${esc(message)}</p>`:''}</form>`;
+}
+function signOut(){
+  if(session)fetch(BASE+'/auth/v1/logout?scope=local',{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+session.access_token}}).catch(()=>{});
+  keep(null);items=[];todos=[];TOOLS={};assets={};gotItems=gotTodos=false;route={v:'home'};tab='todo';q='';$('q').value='';showLogin();
+}
+document.addEventListener('submit',async e=>{
+  if(e.target.id!=='login')return;
+  e.preventDefault();
+  const f=new FormData(e.target),b=e.target.querySelector('button');b.textContent='Loading';b.disabled=true;
+  try{await token('password',{email:f.get('email'),password:f.get('password')})}
+  catch(err){showLogin(err.status?'อีเมลหรือรหัสผ่านไม่ถูก':'ต่อเน็ตไม่ได้ ลองอีกครั้ง');return}
+  start();
+});
+/* one-time import of a data file she picks; rows already there keep their read and done state */
+document.addEventListener('change',async e=>{
+  if(e.target.id!=='file'||!e.target.files[0])return;
+  try{
+    const d=JSON.parse(await e.target.files[0].text());
+    for(const [name,key,mode] of [['items','id','ignore-duplicates'],['todo','id','ignore-duplicates'],['tools','lane,pos','merge-duplicates'],['assets','name','merge-duplicates']]){
+      if(d[name]&&d[name].length)await rest('inbox_'+name+'?on_conflict='+key,{method:'POST',headers:{Prefer:'resolution='+mode+',return=minimal'},body:JSON.stringify(d[name])});
+    }
+    await start();say('นำเข้าแล้ว '+items.length+' งาน',false);
+  }catch(err){say('นำเข้าไม่สำเร็จ ลองอีกครั้ง',false)}
+});
+
+session?start():showLogin();
+}
+</script>
+</body></html>
