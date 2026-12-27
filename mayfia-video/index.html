@@ -121,6 +121,9 @@ let PHOTOS='';
 const $=id=>document.getElementById(id);
 let works=[],filter='all',loaded=false,last=null,toastTimer;
 const open=new Set();
+/* 27 ธ.ค.: พรอมต์รูป Codex ของงานเหล่านี้ เติมคำสั่งเซฟเข้าโฟลเดอร์ของชุดตอนกดก๊อป */
+let SAVE_CHECK=new Set();
+let SAVE_NOTE='';
 const hist=[];
 const snap=()=>({filter,q:$('q').value,open:[...open],y:window.scrollY});
 function remember(s){hist.push(s||snap());if(hist.length>50)hist.shift()}
@@ -182,7 +185,7 @@ function detail(w){
       const name=plain(g.g)+(single?'':' '+it.l);
       const b=el('button','btn copy');b.type='button';
       if(single)b.append(text(el('span'),'ก๊อป|'+g.g));else{b.textContent=it.l;b.setAttribute('aria-label','ก๊อป '+name)}
-      b.onclick=()=>copy(b,name,String(it.t??''));r.append(b);
+      b.onclick=()=>copy(b,name,String(it.t??'')+(SAVE_CHECK.has(w.id)&&String(g.g).startsWith('พรอมต์')&&!/วิดีโอ/.test(g.g)?SAVE_NOTE:''));r.append(b);
     });
     d.append(r);
   });
@@ -292,6 +295,7 @@ async function load(){
   $('refs').hidden=!https(set.refs);if(https(set.refs))$('refs').href=set.refs;
   const duo=pic('duo.webp');$('duo').hidden=!duo;if(duo)$('duo').src=duo;
   GROUPS.forEach(g=>{const n=set.groups&&set.groups[g[0]];if(n)g[1]=n});
+  if(typeof SAVE_CHECK!=='undefined'){SAVE_CHECK=new Set(Array.isArray(set.saveIds)?set.saveIds:[]);SAVE_NOTE=String(set.saveNote||'')}
   const show=byId._index?new Set(byId._index.ids):null;
   loadedAt=Date.now();
   return rows.filter(r=>r.id[0]!=='_'&&(!show||show.has(r.id))).map(r=>{
@@ -304,6 +308,7 @@ const APP=['nav','tiles','bar','count','list','out'];
 function showApp(on){APP.forEach(i=>$(i).hidden=!on);$('login').hidden=on}
 function showLogin(message){
   works=[];loaded=false;open.clear();hist.length=0;PHOTOS='';
+  if(typeof SAVE_CHECK!=='undefined'){SAVE_CHECK=new Set();SAVE_NOTE=''}
   $('list').textContent='';$('tiles').textContent='';$('duo').hidden=true;$('duo').removeAttribute('src');
   $('sheet').hidden=true;$('toast').hidden=true;$('stext').textContent='';
   $('count').textContent='กำลังโหลดรายการ';
