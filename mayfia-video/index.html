@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://nsvsuzsfhznfiwhatluj.supabase.co; manifest-src 'self'; base-uri 'none'; form-action 'none'">
-<meta name="mv-build" content="de9e418800">
+<meta name="mv-build" content="7070612d43">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -299,7 +299,7 @@ function latest(list){
   rows.forEach(w=>{
     const b=el('button');b.type='button';
     b.append(el('span','time',stamp(when(w))),text(el('span'),w.title));
-    b.onclick=()=>{remember();open.add(w.id);render();const a=[...document.querySelectorAll('#list article')].find(x=>x.dataset.id===w.id);if(a)a.scrollIntoView({block:'start'})};
+    b.onclick=()=>{remember();if(!match(w,filter))setFilter('all');open.add(w.id);render();const a=[...document.querySelectorAll('#list article')].find(x=>x.dataset.id===w.id);if(a)a.scrollIntoView({block:'start'})};
     box.append(b);
   });
   list.append(h,box);
@@ -314,7 +314,7 @@ function render(){
   const list=$('list');list.textContent='';
   const known=['series','review','bem','kit'];
   const where=w=>w.group==='plan'?'plan':filter==='all'&&!q&&(w.st==='wait'||w.st==='ready')?'now':(known.includes(w.group)?w.group:'kit');
-  if(filter==='all'&&!q)latest(list);
+  if(!q)latest(list);
   GROUPS.forEach(([g,name])=>{
     const rows=shown.filter(w=>where(w)===g);
     if(!rows.length)return;
