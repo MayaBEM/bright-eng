@@ -83,6 +83,9 @@ article,.more,.sheet,.toast{min-width:0;overflow-wrap:anywhere}
 .tick[aria-checked=true] i::after{content:'\2713'}
 .tick:focus-visible{outline:3px solid #f59f00;outline-offset:-3px}
 .tick:disabled{opacity:.5}
+.script{margin-top:6px;background:#fff;border-top:1px solid var(--line);padding-top:6px;font-size:14.5px;line-height:1.6}
+.script div{white-space:pre-wrap;overflow-wrap:anywhere;min-height:.8em}
+.script .rd{color:#998d97;font-size:13px}
 [hidden]{display:none!important}
 .wrap{padding-top:calc(6px + env(safe-area-inset-top,0px));padding-bottom:calc(80px + env(safe-area-inset-bottom,0px))}
 #login{display:flex;flex-direction:column;gap:10px;max-width:380px;margin:18px auto;padding:16px;border:2px solid var(--ink);background:#fff}
@@ -197,6 +200,13 @@ function detail(w){
       b.onclick=()=>copy(b,name,String(it.t??'')+(SAVE_CHECK.has(w.id)&&String(g.g).startsWith('พรอมต์')&&!/วิดีโอ/.test(g.g)?SAVE_NOTE:''));r.append(b);
     });
     d.append(r);
+  });
+  copies(w).forEach(g=>{
+    const lab=plain(g.g);
+    if(!lab.startsWith('บท')||lab.includes('ทีละคลิป'))return;
+    const box=el('div','script');box.append(el('div','glabel',lab));
+    g.items.forEach(it=>String(it.t??'').split('\n').forEach(line=>box.append(el('div',/^\s*\/ .+ \/\s*$/.test(line)?'rd':'',line))));
+    d.append(box);
   });
   if(!hasDrive(w))d.append(text(el('div','nodrive'),'ยังไม่มีลิงก์ Drive'));
   if(w.date)d.append(text(el('div','date'),'ข้อมูล ณ '+w.date));
