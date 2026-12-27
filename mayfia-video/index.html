@@ -240,7 +240,6 @@ const saving=new Set();
 function tickRow(w){
   const row=el('div','ticks');
   TICKS.forEach(([k,label])=>{
-    if(k==='posted'&&w.st!=='ready'&&!ticks[w.id]?.posted)return;
     const b=el('button','tick');b.type='button';b.setAttribute('role','checkbox');
     const on=!!ticks[w.id]?.[k];b.setAttribute('aria-checked',String(on));
     b.append(el('i'),el('span','',label));
