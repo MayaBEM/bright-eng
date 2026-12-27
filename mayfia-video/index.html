@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://nsvsuzsfhznfiwhatluj.supabase.co; manifest-src 'self'; base-uri 'none'; form-action 'none'">
-<meta name="mv-build" content="7070612d43">
+<meta name="mv-build" content="d25d98f449">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -142,7 +142,7 @@ article,.more,.sheet,.toast{min-width:0;overflow-wrap:anywhere}
   <div class="bar"><button type="button" class="btn copy" id="scopy">ก๊อปข้อความ</button><button type="button" class="btn" id="sclose">ปิด</button></div>
 </div>
 <script type="module">
-const GROUPS=[['plan','แผนที่ต้องทำ'],['now','รอคุณ และพร้อมโพสต์'],['series','การ์ตูน'],['review','คลิปรีวิว'],['bem','คลิป Bright EngMath'],['kit','รับงาน รูป และเครื่องมือ']];
+const GROUPS=[['plan','แผนที่ต้องทำ'],['now','รอคุณ และพร้อมโพสต์'],['series','การ์ตูน'],['review','คลิปรีวิว'],['bem','คลิป Bright EngMath'],['kit','รับงาน รูป และเครื่องมือ'],['done','งานที่เสร็จแล้ว']];
 const FILTERS=[['all','ทั้งหมด'],['wait','รอคุณ'],['ready','พร้อมโพสต์'],['prep','กำลังเตรียม'],['unknown','ยังไม่ได้เช็ก'],['ref','ของประกอบ'],['nodrive','ไม่มี Drive']];
 const RANK={wait:0,ready:1,prep:2,unknown:3,ref:4};
 let PHOTOS='';
@@ -172,7 +172,9 @@ const plain=s=>String(s??'').replace(/\|/g,'');
 const links=w=>(Array.isArray(w.links)?w.links:[]).filter(l=>l&&typeof l.url==='string'&&l.url.startsWith('https://'));
 const copies=w=>(Array.isArray(w.copy)?w.copy:[]).filter(g=>g&&Array.isArray(g.items)&&g.items.length);
 const hasDrive=w=>links(w).some(l=>l.url.startsWith('https://drive.google.com/'));
-const match=(w,f)=>f==='all'||(f==='nodrive'?!hasDrive(w):w.st===f);
+/* ติ๊ก "โพสต์แล้ว" = งานเสร็จ: ย้ายลงหมวดล่างสุดเอง และไม่นับในตัวกรองที่ยังต้องทำ */
+const done=w=>!!ticks[w.id]?.posted;
+const match=(w,f)=>f==='all'||(f==='nodrive'?!hasDrive(w):!done(w)&&w.st===f);
 
 async function put(t){
   try{await navigator.clipboard.writeText(t);return true}catch(e){}
@@ -261,16 +263,18 @@ function tickRow(w){
       ticks[w.id]=next;saving.add(w.id);redraw();
       try{await saveTick(w.id,next)}catch(e){ticks[w.id]=was;say('บันทึกไม่สำเร็จ ลองติ๊กอีกครั้ง')}
       saving.delete(w.id);redraw();
+      if(k==='posted')regroup();
     };
     row.append(b);
   });
   return row;
 }
+function regroup(){const y=window.scrollY;render();window.scrollTo(0,y)}
 function card(w){
   const a=el('article'),b=el('button','row'),under=el('span','under'),info=el('span','info');b.type='button';a.dataset.id=w.id;
   b.append(text(el('span','title'),w.title));
   if(typeof w.img==='string'&&/^(img\/[\w.-]+|data:image\/)/.test(w.img)){const i=el('img');i.src=w.img;i.alt='';under.append(i)}
-  info.append(text(el('span','st '+(w.st in RANK?w.st:'unknown')),w.status),text(el('span','has'),has(w)));
+  info.append(text(el('span','st '+(done(w)?'ready':w.st in RANK?w.st:'unknown')),done(w)?'โพสต์แล้ว':w.status),text(el('span','has'),has(w)));
   under.append(info);b.append(under);a.append(b,tickRow(w));
   const set=on=>{a.classList.toggle('open',on);b.setAttribute('aria-expanded',String(on));a.querySelector('.more')?.remove();if(on)a.append(detail(w))};
   b.onclick=()=>{remember();const on=!open.has(w.id);on?open.add(w.id):open.delete(w.id);set(on);if(on)a.scrollIntoView({block:'nearest'})};
@@ -313,7 +317,7 @@ function render(){
   const count=$('count');count.textContent='แตะชื่องานเพื่อดูคลิปและปุ่มก๊อป';
   const list=$('list');list.textContent='';
   const known=['series','review','bem','kit'];
-  const where=w=>w.group==='plan'?'plan':filter==='all'&&!q&&(w.st==='wait'||w.st==='ready')?'now':(known.includes(w.group)?w.group:'kit');
+  const where=w=>done(w)?'done':w.group==='plan'?'plan':filter==='all'&&!q&&(w.st==='wait'||w.st==='ready')?'now':(known.includes(w.group)?w.group:'kit');
   if(!q)latest(list);
   GROUPS.forEach(([g,name])=>{
     const rows=shown.filter(w=>where(w)===g);
@@ -420,7 +424,7 @@ async function rest(path,again=true){
 }
 /* her own tick boxes live in their own table, so a sync of the works never overwrites them */
 const savedAt={};
-/* ticks made on her other device show up by themselves: only the tick boxes are redrawn, so the scroll and open cards stay */
+/* ticks made on her other device show up by themselves: tick boxes are redrawn; a "posted" change also regroups the list (done cards move down) */
 let syncing=false;
 async function syncTicks(){
   if(syncing||document.visibilityState!=='visible'||!session||!loaded||!saveTick)return;
@@ -428,13 +432,16 @@ async function syncTicks(){
   try{
     const rows=await rest('mv_ticks?select=id,data');
     const next=Object.fromEntries(rows.map(r=>[r.id,r.data]));
+    let moved=false;
     new Set([...Object.keys(next),...Object.keys(ticks)]).forEach(id=>{
       if(saving.has(id)||(savedAt[id]||0)>=began)return;   // her own tap here is newer
       const a=ticks[id]||{},b=next[id]||{};
       ticks[id]=next[id];
       if(!!a.img===!!b.img&&!!a.posted===!!b.posted)return;
+      if(!!a.posted!==!!b.posted)moved=true;
       document.querySelectorAll('.ticks').forEach(r=>{if(r.dataset.id===id)r.replaceWith(tickRow({id}))});
     });
+    if(moved)regroup();
   }catch(e){}
   finally{syncing=false}
 }
