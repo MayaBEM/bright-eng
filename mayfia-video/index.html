@@ -85,7 +85,13 @@ article,.more,.sheet,.toast{min-width:0;overflow-wrap:anywhere}
 .tick:disabled{opacity:.5}
 .script{margin-top:6px;background:#fff;border-top:1px solid var(--line);padding-top:6px;font-size:14.5px;line-height:1.6}
 .script div{white-space:pre-wrap;overflow-wrap:anywhere;min-height:.8em}
-.script .rd{color:#998d97;font-size:13px}
+.script .rd{color:#998d97;font-size:13px;line-height:2}
+.rd .m,.rd .md{position:relative}
+.rd .md::after{content:'';position:absolute;right:1px;bottom:-1px;width:3px;height:3px;border-radius:50%;background:#e07a0e}
+.rd .m1::after,.rd .m2::after{content:'';position:absolute;left:0;right:0;bottom:0;border-bottom:1px solid #e07a0e}
+.rd .m2::after{bottom:-1px;height:2px;border-top:1px solid #e07a0e}
+.rd sup{font-size:.7em;line-height:0}
+.rd .wg{display:inline-block;width:.35em}
 [hidden]{display:none!important}
 .wrap{padding-top:calc(6px + env(safe-area-inset-top,0px));padding-bottom:calc(80px + env(safe-area-inset-bottom,0px))}
 #login{display:flex;flex-direction:column;gap:10px;max-width:380px;margin:18px auto;padding:16px;border:2px solid var(--ink);background:#fff}
@@ -183,6 +189,21 @@ function has(w){
   if(n)out.push(n+' ลิงก์');
   return out.length?'มี '+out.join(', '):'ยังไม่มีลิงก์';
 }
+/* Thai reading lines, drawn with the marks of the Inside My Mind book */
+const RD=/^\s*\/ .+ \/\s*$/;
+function rdLine(line){
+  const d=el('div','rd');
+  if(!/[|{\[^]/.test(line)){d.textContent=line;return d}
+  const html=line.trim().slice(2,-2).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+    .replace(/\[(\d):([^\]]*)\]([\u0E31\u0E34-\u0E3A\u0E47-\u0E4E]*)/g,'<span class="m m$1">$2$3</span>')
+    .replace(/\{([ก-ฮ])\}([\u0E31\u0E34-\u0E3A\u0E47-\u0E4E]*)/g,'<span class="md">$1$2</span>')
+    .replace(/\^(<span class="m m\d">[^<]*<\/span>|[ก-ฮ][\u0E31\u0E34-\u0E3A\u0E47-\u0E4E]*)/g,'<sup>$1</sup>')
+    .replace(/\|([^|]+)\|/g,'ˈ$1').replace(/~/g,'‿').split(' / ').join('<span class="wg"></span> ');
+  d.innerHTML='/ '+html+' /';
+  return d;
+}
+/* copied text keeps only the stress mark; the drawn marks cannot be pasted */
+const plainRd=t=>String(t).split('\n').map(l=>RD.test(l)?l.replace(/\[\d:([^\]]*)\]/g,'$1').replace(/[{}^~]/g,'').replace(/\|([^|]+)\|/g,'ˈ$1').replace(/(\S) \/ (?=\S)/g,'$1 '):l).join('\n');
 function detail(w){
   const d=el('div','more');
   d.append(text(el('div','kind'),w.kind));
@@ -197,7 +218,7 @@ function detail(w){
       const name=plain(g.g)+(single?'':' '+it.l);
       const b=el('button','btn copy');b.type='button';
       if(single)b.append(text(el('span'),'ก๊อป|'+g.g));else{b.textContent=it.l;b.setAttribute('aria-label','ก๊อป '+name)}
-      b.onclick=()=>copy(b,name,String(it.t??'')+(SAVE_CHECK.has(w.id)&&String(g.g).startsWith('พรอมต์')&&!/วิดีโอ/.test(g.g)?SAVE_NOTE:''));r.append(b);
+      b.onclick=()=>copy(b,name,plainRd(it.t??'')+(SAVE_CHECK.has(w.id)&&String(g.g).startsWith('พรอมต์')&&!/วิดีโอ/.test(g.g)?SAVE_NOTE:''));r.append(b);
     });
     d.append(r);
   });
@@ -205,7 +226,7 @@ function detail(w){
     const lab=plain(g.g);
     if(!lab.startsWith('บท')||lab.includes('ทีละคลิป'))return;
     const box=el('div','script');box.append(el('div','glabel',lab));
-    g.items.forEach(it=>String(it.t??'').split('\n').forEach(line=>box.append(el('div',/^\s*\/ .+ \/\s*$/.test(line)?'rd':'',line))));
+    g.items.forEach(it=>String(it.t??'').split('\n').forEach(line=>box.append(RD.test(line)?rdLine(line):el('div','',line))));
     d.append(box);
   });
   if(!hasDrive(w))d.append(text(el('div','nodrive'),'ยังไม่มีลิงก์ Drive'));
@@ -394,6 +415,42 @@ document.addEventListener('visibilitychange',async()=>{
   if(document.visibilityState!=='visible'||!session||!loaded||Date.now()-loadedAt<60000)return;
   try{const list=await load();const y=window.scrollY;works=list;render();window.scrollTo(0,y)}catch(e){}
 });
+/* her phone: pull down from the top to refresh and swipe left to go back, in place of the two buttons */
+(()=>{
+  const css=document.createElement('style');
+  css.textContent='html,body{overscroll-behavior-y:contain}@media (hover:none) and (pointer:coarse){.nav{display:none!important}}.ptr{position:fixed;left:0;right:0;top:env(safe-area-inset-top,0px);z-index:20;text-align:center;padding:8px;background:#221e23;color:#fff;font-size:13px}';
+  document.head.append(css);
+  const tip=document.createElement('div');tip.className='ptr';tip.hidden=true;tip.setAttribute('role','status');document.body.append(tip);
+  let g=null,busy=false;
+  document.addEventListener('touchstart',e=>{
+    g=null;
+    if(e.touches.length!==1||!$('login').hidden||e.target.closest('input,textarea'))return;
+    const t=e.touches[0];
+    g={x:t.clientX,y:t.clientY,top:$('sheet').hidden&&window.scrollY<=0&&!busy,pull:false};
+  },{passive:true});
+  document.addEventListener('touchmove',e=>{
+    if(!g||!g.top)return;
+    const t=e.touches[0],dx=Math.abs(t.clientX-g.x),dy=t.clientY-g.y;
+    g.pull=e.touches.length===1&&window.scrollY<=0&&dy>30&&dy>dx*1.5;
+    if(!busy){tip.hidden=!g.pull;tip.textContent=dy>110?'ปล่อยเพื่อรีเฟรช':'ดึงลงเพื่อรีเฟรช'}
+  },{passive:true});
+  document.addEventListener('touchend',async e=>{
+    const s=g;g=null;
+    if(!s)return;
+    const t=e.changedTouches[0],dx=t.clientX-s.x,dy=t.clientY-s.y;
+    if(s.pull&&dy>110&&!busy){
+      busy=true;tip.textContent='กำลังรีเฟรช';tip.hidden=false;
+      try{await $('refresh').onclick()}finally{busy=false;tip.hidden=true}
+      return;
+    }
+    if(!busy)tip.hidden=true;
+    if(dx<-70&&Math.abs(dy)<-dx/2){
+      if(!$('sheet').hidden)$('sheet').hidden=true;
+      else if(hist.length||!atHome())$('back').onclick();
+    }
+  },{passive:true});
+  document.addEventListener('touchcancel',()=>{g=null;if(!busy)tip.hidden=true},{passive:true});
+})();
 session?start():showLogin();
 </script>
 </body>
