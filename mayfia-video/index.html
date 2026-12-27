@@ -74,6 +74,15 @@ h1 button:focus-visible,.duo:focus-visible{outline:3px solid #f59f00;outline-off
 .sheet{position:fixed;inset:0;background:var(--bg);padding:10px;display:flex;flex-direction:column;gap:8px}
 .sheet pre{flex:1;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.7 Anuphan,system-ui,sans-serif;background:#fff;border:1px solid var(--line);padding:10px;user-select:text;-webkit-user-select:text}
 .sheet .bar{margin:0;justify-content:flex-end}
+html,body{max-width:100%;overflow-x:hidden;overscroll-behavior-x:none;touch-action:pan-y}
+article,.more,.sheet,.toast{min-width:0;overflow-wrap:anywhere}
+.ticks{display:flex;flex-wrap:wrap;border-top:1px solid var(--line)}
+.tick{flex:1 1 auto;display:flex;align-items:center;gap:6px;min-height:40px;border:0;background:none;padding:3px 6px;font-size:12.5px;font-weight:600;text-align:left;line-height:1.3}
+.tick i{width:20px;height:20px;flex:none;border:2px solid var(--ink);background:#fff;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:15px;line-height:1}
+.tick[aria-checked=true] i{background:var(--berry);border-color:var(--berry);color:#fff}
+.tick[aria-checked=true] i::after{content:'\2713'}
+.tick:focus-visible{outline:3px solid #f59f00;outline-offset:-3px}
+.tick:disabled{opacity:.5}
 [hidden]{display:none!important}
 .wrap{padding-top:calc(6px + env(safe-area-inset-top,0px));padding-bottom:calc(80px + env(safe-area-inset-bottom,0px))}
 #login{display:flex;flex-direction:column;gap:10px;max-width:380px;margin:18px auto;padding:16px;border:2px solid var(--ink);background:#fff}
@@ -193,11 +202,35 @@ function detail(w){
   if(w.date)d.append(text(el('div','date'),'ข้อมูล ณ '+w.date));
   return d;
 }
+/* ช่องติ๊กของเมย่า: เจ้าของหน้าติ๊กเองเท่านั้น */
+const TICKS=[['img','เจนรูปเสร็จแล้ว'],['posted','โพสต์แล้ว']];
+let ticks={},saveTick=null;
+const saving=new Set();
+function tickRow(w){
+  const row=el('div','ticks');
+  TICKS.forEach(([k,label])=>{
+    if(k==='posted'&&w.st!=='ready'&&!ticks[w.id]?.posted)return;
+    const b=el('button','tick');b.type='button';b.setAttribute('role','checkbox');
+    const on=!!ticks[w.id]?.[k];b.setAttribute('aria-checked',String(on));
+    b.append(el('i'),el('span','',label));
+    b.disabled=!saveTick||saving.has(w.id);
+    b.onclick=async()=>{
+      const was=ticks[w.id]||{},next={...was,[k]:on?null:new Date().toISOString()};
+      let now=row;
+      const redraw=()=>{const r=tickRow(w);now.replaceWith(r);now=r};
+      ticks[w.id]=next;saving.add(w.id);redraw();
+      try{await saveTick(w.id,next)}catch(e){ticks[w.id]=was;say('บันทึกไม่สำเร็จ ลองติ๊กอีกครั้ง')}
+      saving.delete(w.id);redraw();
+    };
+    row.append(b);
+  });
+  return row;
+}
 function card(w){
   const a=el('article'),b=el('button','row'),info=el('span','info');b.type='button';
   if(typeof w.img==='string'&&/^(img\/[\w.-]+|data:image\/)/.test(w.img)){const i=el('img');i.src=w.img;i.alt='';b.append(i)}
   info.append(text(el('span','title'),w.title),text(el('span','st '+(w.st in RANK?w.st:'unknown')),w.status),text(el('span','has'),has(w)));
-  b.append(info);a.append(b);
+  b.append(info);a.append(b,tickRow(w));
   const set=on=>{a.classList.toggle('open',on);b.setAttribute('aria-expanded',String(on));a.querySelector('.more')?.remove();if(on)a.append(detail(w))};
   b.onclick=()=>{remember();const on=!open.has(w.id);on?open.add(w.id):open.delete(w.id);set(on);if(on)a.scrollIntoView({block:'nearest'})};
   set(open.has(w.id));
@@ -241,6 +274,7 @@ $('back').onclick=()=>{
 render();
 let db=null;
 function say(msg){$('tmsg').textContent=msg;$('tview').hidden=true;$('toast').hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').hidden=true,3000)}
+document.addEventListener('gesturestart',e=>e.preventDefault());
 $('refresh').onclick=async()=>{
   const b=$('refresh');b.disabled=true;b.textContent='กำลังรีเฟรช';
   let wait;
@@ -283,9 +317,22 @@ async function rest(path,again=true){
   if(!r.ok)throw new Error('request '+r.status);
   return r.json();
 }
+/* her own tick boxes live in their own table, so a sync of the works never overwrites them */
+async function loadTicks(){
+  try{
+    const rows=await rest('mv_ticks?select=id,data');
+    ticks=Object.fromEntries(rows.map(r=>[r.id,r.data]));
+    saveTick=async(id,v)=>{
+      if(!session)throw new Error('signed out');
+      if(session.expires_at-Date.now()<=60000)await renew();
+      const r=await fetch(BASE+'/rest/v1/mv_ticks?on_conflict=id',{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+session.access_token,'Content-Type':'application/json',Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify({id,data:v,updated_at:new Date().toISOString()})});
+      if(!r.ok)throw new Error('save '+r.status);
+    };
+  }catch(e){saveTick=null}
+}
 /* one table: works, plus "_settings" (folder links, group names), "_index" (ids to show) and "_img/..." (pictures) */
 async function load(){
-  const rows=await rest('mv_docs?select=id,data');
+  const [rows]=await Promise.all([rest('mv_docs?select=id,data'),loadTicks()]);
   if(!session)throw new Error('signed out');
   const byId=Object.fromEntries(rows.map(r=>[r.id,r.data]));
   const pic=name=>{const p=byId['_img/'+name];return p?'data:'+p.mime+';base64,'+p.b64:''};
@@ -307,7 +354,7 @@ async function load(){
 const APP=['nav','tiles','bar','count','list','out'];
 function showApp(on){APP.forEach(i=>$(i).hidden=!on);$('login').hidden=on}
 function showLogin(message){
-  works=[];loaded=false;open.clear();hist.length=0;PHOTOS='';
+  works=[];ticks={};saveTick=null;loaded=false;open.clear();hist.length=0;PHOTOS='';
   if(typeof SAVE_CHECK!=='undefined'){SAVE_CHECK=new Set();SAVE_NOTE=''}
   $('list').textContent='';$('tiles').textContent='';$('duo').hidden=true;$('duo').removeAttribute('src');
   $('sheet').hidden=true;$('toast').hidden=true;$('stext').textContent='';
