@@ -1,0 +1,16 @@
+{
+ "name": "MayFiaVideo",
+ "short_name": "MayFiaVideo",
+ "display": "standalone",
+ "start_url": "./",
+ "scope": "./",
+ "background_color": "#fff8f6",
+ "theme_color": "#fff8f6",
+ "icons": [
+  {
+   "src": "icon.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  }
+ ]
+}
