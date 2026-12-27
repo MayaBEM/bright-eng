@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src https://nsvsuzsfhznfiwhatluj.supabase.co; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://nsvsuzsfhznfiwhatluj.supabase.co; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="mv-build" content="1f85668db3">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -490,6 +491,19 @@ document.addEventListener('visibilitychange',async()=>{
   },{passive:true});
   document.addEventListener('touchcancel',()=>{g=null;if(!busy)tip.hidden=true},{passive:true});
 })();
+/* a page left open (or saved on the home screen) keeps old code: when a newer build is on the site, load it */
+const BUILD=document.querySelector('meta[name="mv-build"]')?.content;
+async function newPage(){
+  try{
+    const t=await (await fetch('./?check='+Date.now(),{cache:'no-store'})).text();
+    const b=t.match(/name="mv-build" content="(\w+)"/)?.[1];
+    if(BUILD&&b&&b!==BUILD){location.replace('./?v='+b);return true}
+  }catch(e){}
+  return false;
+}
+const reloadList=$('refresh').onclick;
+$('refresh').onclick=async()=>{if(await newPage())return;await reloadList()};
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')newPage()});
 session?start():showLogin();
 </script>
 </body>
