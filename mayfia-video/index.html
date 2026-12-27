@@ -329,6 +329,26 @@ function say(msg){$('tmsg').textContent=msg;$('tview').hidden=true;$('toast').hi
 window.addEventListener('wheel',e=>{if(e.ctrlKey)e.preventDefault()},{passive:false});
 window.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&['+','-','=','_'].includes(e.key))e.preventDefault()});
 document.addEventListener('touchmove',e=>{if(e.touches.length>1)e.preventDefault()},{passive:false});
+/* phone taps: a second quick tap must not zoom (the click is sent by hand); a sideways swipe goes back */
+let touchFrom=null,lastTap=0;
+document.addEventListener('touchstart',e=>{
+  const t=e.touches[0];
+  touchFrom=e.touches.length===1&&!e.target.closest('input,textarea')?{x:t.clientX,y:t.clientY}:null;
+},{passive:true});
+document.addEventListener('touchend',e=>{
+  const s=touchFrom;touchFrom=null;
+  if(!s||$('login')?.hidden===false)return;
+  const t=e.changedTouches[0],dx=t.clientX-s.x,dy=t.clientY-s.y;
+  if(Math.abs(dx)<12&&Math.abs(dy)<12){
+    const now=Date.now(),quick=now-lastTap<400;lastTap=now;
+    if(quick&&e.cancelable){e.preventDefault();e.target.closest('button,a,label')?.click()}
+    return;
+  }
+  if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.6){
+    if(!$('sheet').hidden)$('sheet').hidden=true;else $('back').onclick();
+  }
+},{passive:false});
+document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});
 $('refresh').onclick=async()=>{
   const b=$('refresh');b.disabled=true;b.textContent='กำลังรีเฟรช';
   let wait;
@@ -438,7 +458,7 @@ document.addEventListener('visibilitychange',async()=>{
   if(document.visibilityState!=='visible'||!session||!loaded||Date.now()-loadedAt<60000)return;
   try{const list=await load();const y=window.scrollY;works=list;render();window.scrollTo(0,y)}catch(e){}
 });
-/* her phone: pull down from the top to refresh and swipe left to go back, in place of the two buttons */
+/* her phone: pull down from the top to refresh, in place of the two buttons (swipe back is in the page itself) */
 (()=>{
   const css=document.createElement('style');
   css.textContent='html{overscroll-behavior-y:contain}@media (hover:none) and (pointer:coarse){.nav{display:none!important}}.ptr{position:fixed;left:0;right:0;top:env(safe-area-inset-top,0px);z-index:20;text-align:center;padding:8px;background:#221e23;color:#fff;font-size:13px}';
@@ -460,17 +480,13 @@ document.addEventListener('visibilitychange',async()=>{
   document.addEventListener('touchend',async e=>{
     const s=g;g=null;
     if(!s)return;
-    const t=e.changedTouches[0],dx=t.clientX-s.x,dy=t.clientY-s.y;
+    const t=e.changedTouches[0],dy=t.clientY-s.y;
     if(s.pull&&dy>110&&!busy){
       busy=true;tip.textContent='กำลังรีเฟรช';tip.hidden=false;
       try{await $('refresh').onclick()}finally{busy=false;tip.hidden=true}
       return;
     }
     if(!busy)tip.hidden=true;
-    if(dx<-70&&Math.abs(dy)<-dx/2){
-      if(!$('sheet').hidden)$('sheet').hidden=true;
-      else if(hist.length||!atHome())$('back').onclick();
-    }
   },{passive:true});
   document.addEventListener('touchcancel',()=>{g=null;if(!busy)tip.hidden=true},{passive:true});
 })();
