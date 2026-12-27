@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://nsvsuzsfhznfiwhatluj.supabase.co; manifest-src 'self'; base-uri 'none'; form-action 'none'">
-<meta name="mv-build" content="1f85668db3">
+<meta name="mv-build" content="093d71dfb5">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -245,7 +245,7 @@ const TICKS=[['img','เจนรูปเสร็จแล้ว'],['posted','
 let ticks={},saveTick=null;
 const saving=new Set();
 function tickRow(w){
-  const row=el('div','ticks');
+  const row=el('div','ticks');row.dataset.id=w.id;
   TICKS.forEach(([k,label])=>{
     const b=el('button','tick');b.type='button';b.setAttribute('role','checkbox');
     const on=!!ticks[w.id]?.[k];b.setAttribute('aria-checked',String(on));
@@ -393,6 +393,28 @@ async function rest(path,again=true){
   return r.json();
 }
 /* her own tick boxes live in their own table, so a sync of the works never overwrites them */
+const savedAt={};
+/* ticks made on her other device show up by themselves: only the tick boxes are redrawn, so the scroll and open cards stay */
+let syncing=false;
+async function syncTicks(){
+  if(syncing||document.visibilityState!=='visible'||!session||!loaded||!saveTick)return;
+  syncing=true;const began=Date.now();
+  try{
+    const rows=await rest('mv_ticks?select=id,data');
+    const next=Object.fromEntries(rows.map(r=>[r.id,r.data]));
+    new Set([...Object.keys(next),...Object.keys(ticks)]).forEach(id=>{
+      if(saving.has(id)||(savedAt[id]||0)>=began)return;   // her own tap here is newer
+      const a=ticks[id]||{},b=next[id]||{};
+      ticks[id]=next[id];
+      if(!!a.img===!!b.img&&!!a.posted===!!b.posted)return;
+      document.querySelectorAll('.ticks').forEach(r=>{if(r.dataset.id===id)r.replaceWith(tickRow({id}))});
+    });
+  }catch(e){}
+  finally{syncing=false}
+}
+setInterval(syncTicks,3000);
+document.addEventListener('visibilitychange',syncTicks);
+window.addEventListener('focus',syncTicks);
 async function loadTicks(){
   try{
     const rows=await rest('mv_ticks?select=id,data');
@@ -402,6 +424,7 @@ async function loadTicks(){
       if(session.expires_at-Date.now()<=60000)await renew();
       const r=await fetch(BASE+'/rest/v1/mv_ticks?on_conflict=id',{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+session.access_token,'Content-Type':'application/json',Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify({id,data:v,updated_at:new Date().toISOString()})});
       if(!r.ok)throw new Error('save '+r.status);
+      savedAt[id]=Date.now();
     };
   }catch(e){saveTick=null}
 }
