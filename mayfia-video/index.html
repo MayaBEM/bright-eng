@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://nsvsuzsfhznfiwhatluj.supabase.co; manifest-src 'self'; base-uri 'none'; form-action 'none'">
-<meta name="mv-build" content="7e7850ce2b">
+<meta name="mv-build" content="ce687e200a">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -173,7 +173,8 @@ const links=w=>(Array.isArray(w.links)?w.links:[]).filter(l=>l&&typeof l.url==='
 const copies=w=>(Array.isArray(w.copy)?w.copy:[]).filter(g=>g&&Array.isArray(g.items)&&g.items.length);
 const hasDrive=w=>links(w).some(l=>l.url.startsWith('https://drive.google.com/'));
 /* ติ๊ก "โพสต์แล้ว" = งานเสร็จ: ย้ายลงหมวดล่างสุดเอง และไม่นับในตัวกรองที่ยังต้องทำ */
-const done=w=>!!ticks[w.id]?.posted;
+/* a "posted" tick older than the newest ready piece (postAt) no longer hides the card */
+const done=w=>{const p=ticks[w.id]?.posted;return !!p&&!(w.post&&w.postAt&&Date.parse(w.postAt)>Date.parse(p))};
 const match=(w,f)=>f==='all'||(f==='nodrive'?!hasDrive(w):!done(w)&&(f==='ready'?!!w.post:w.st===f));
 
 async function put(t){
@@ -253,7 +254,7 @@ function tickRow(w){
   const row=el('div','ticks');row.dataset.id=w.id;
   TICKS.forEach(([k,label])=>{
     const b=el('button','tick');b.type='button';b.setAttribute('role','checkbox');
-    const on=!!ticks[w.id]?.[k];b.setAttribute('aria-checked',String(on));
+    const on=k==='posted'?done(w):!!ticks[w.id]?.[k];b.setAttribute('aria-checked',String(on));
     b.append(el('i'),el('span','',label));
     b.disabled=!saveTick||saving.has(w.id);
     b.onclick=async()=>{
@@ -439,9 +440,9 @@ async function syncTicks(){
       if(saving.has(id)||(savedAt[id]||0)>=began)return;   // her own tap here is newer
       const a=ticks[id]||{},b=next[id]||{};
       ticks[id]=next[id];
-      if(!!a.img===!!b.img&&!!a.posted===!!b.posted)return;
-      if(!!a.posted!==!!b.posted)moved=true;
-      document.querySelectorAll('.ticks').forEach(r=>{if(r.dataset.id===id)r.replaceWith(tickRow({id}))});
+      if(!!a.img===!!b.img&&a.posted===b.posted)return;
+      if(a.posted!==b.posted)moved=true;
+      document.querySelectorAll('.ticks').forEach(r=>{if(r.dataset.id===id)r.replaceWith(tickRow(works.find(w=>w.id===id)||{id}))});
     });
     if(moved)regroup();
   }catch(e){}
