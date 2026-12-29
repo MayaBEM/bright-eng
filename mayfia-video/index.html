@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://nsvsuzsfhznfiwhatluj.supabase.co; manifest-src 'self'; base-uri 'none'; form-action 'none'">
-<meta name="mv-build" content="c3d358c2b2">
+<meta name="mv-build" content="081a515354">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -93,6 +93,9 @@ article,.more,.sheet,.toast{min-width:0;overflow-wrap:anywhere}
 .tick[aria-checked=true] i::after{content:'\2713'}
 .tick:focus-visible{outline:3px solid #f59f00;outline-offset:-3px}
 .tick:disabled{opacity:.5}
+.plats{flex:1 0 100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border-top:1px dashed var(--line)}
+.plats .tick{min-width:0}
+.tick small{display:block;font-size:11px;font-weight:500;color:var(--soft)}
 .script{margin-top:6px;background:#fff;border-top:1px solid var(--line);padding-top:6px;font-size:14.5px;line-height:1.6}
 .script div{white-space:pre-wrap;overflow-wrap:anywhere;min-height:.8em}
 .script .rd{color:#998d97;font-size:13px;line-height:2}
@@ -262,31 +265,47 @@ function postedLabel(w){
 }
 /* ช่องติ๊กของเมย่า: เจ้าของหน้าติ๊กเองเท่านั้น */
 const TICKS=[['img','เจนรูปเสร็จแล้ว'],['checked','เช็กแล้ว'],['posted','โพสต์แล้ว']];
+/* สถานะรายแพลตฟอร์ม: เวลาที่ติ๊กอยู่ใน field ชื่อแพลตฟอร์ม, เวลาที่ตั้งให้โพสต์ออกอยู่ใน <ชื่อ>_at */
+const PLATFORMS=[['tiktok','TikTok'],['facebook','Facebook'],['instagram','IG'],['youtube','YouTube']];
+function whenPosts(v){
+  const t=Date.parse(v);
+  if(!t)return '';
+  const d=new Date(t+7*36e5);
+  return d.getUTCDate()+' '+MONTHS[d.getUTCMonth()]+' '+d.toISOString().slice(11,16);
+}
 let ticks={},saveTick=null;
 const saving=new Set();
 function tickRow(w){
   const row=el('div','ticks');row.dataset.id=w.id;
-  TICKS.forEach(([k,label])=>{
+  /* ช่องแพลตฟอร์ม มีเฉพาะงานที่พร้อมโพสต์หรือโพสต์ไปแล้ว */
+  const plats=el('div','plats');
+  const showPlats=!!(w.post||ticks[w.id]?.posted||PLATFORMS.some(([k])=>ticks[w.id]?.[k]));
+  [...TICKS,...(showPlats?PLATFORMS:[])].forEach(([k,label])=>{
+    const plat=PLATFORMS.some(p=>p[0]===k);
     /* ช่องเช็กแล้ว มีเฉพาะงานที่พร้อมโพสต์ */
     if(k==='checked'&&(!w.post||(done(w)&&!fresh(w,ticks[w.id]?.checked))))return;
     const b=el('button','tick');b.type='button';b.setAttribute('role','checkbox');
-    const on=k==='posted'?done(w):k==='checked'?fresh(w,ticks[w.id]?.checked):!!ticks[w.id]?.[k];b.setAttribute('aria-checked',String(on));
-    b.append(el('i'),el('span','',label));
+    const on=k==='posted'?done(w):k==='checked'||plat?fresh(w,ticks[w.id]?.[k]):!!ticks[w.id]?.[k];b.setAttribute('aria-checked',String(on));
+    const name=el('span','',label),at=plat&&on?whenPosts(ticks[w.id]?.[k+'_at']):'';
+    if(at)name.append(el('small','',at));
+    b.append(el('i'),name);
     b.disabled=!saveTick||saving.has(w.id);
     b.onclick=async()=>{
       const was=ticks[w.id]||{},next={...was,[k]:on?null:new Date().toISOString()};
+      if(plat)delete next[k+'_at'];
       let now=row;
       const redraw=()=>{const r=tickRow(w);now.replaceWith(r);now=r};
       ticks[w.id]=next;saving.add(w.id);redraw();
       let ok=true;
       try{await saveTick(w.id,next)}catch(e){ok=false;ticks[w.id]=was;say('บันทึกไม่สำเร็จ ลองติ๊กอีกครั้ง')}
       saving.delete(w.id);redraw();
-      if(k!=='img')regroup();
+      if(k==='checked'||k==='posted')regroup();
       if(ok&&k==='checked'&&!on)say('ย้ายไปหมวดเช็กแล้ว');
       if(ok&&k==='posted'&&!on)say('ย้ายไปหมวดโพสต์แล้ว');
     };
-    row.append(b);
+    (plat?plats:row).append(b);
   });
+  if(showPlats)row.append(plats);
   return row;
 }
 function regroup(){const y=window.scrollY;render();window.scrollTo(0,y)}
@@ -462,7 +481,8 @@ async function syncTicks(){
       if(saving.has(id)||(savedAt[id]||0)>=began)return;   // her own tap here is newer
       const a=ticks[id]||{},b=next[id]||{};
       ticks[id]=next[id];
-      if(!!a.img===!!b.img&&a.posted===b.posted&&a.checked===b.checked)return;
+      const keys=new Set([...Object.keys(a),...Object.keys(b)]);
+      if([...keys].every(k=>(a[k]||'')===(b[k]||'')))return;
       if(a.posted!==b.posted||a.checked!==b.checked)moved=true;
       document.querySelectorAll('.ticks').forEach(r=>{if(r.dataset.id===id)r.replaceWith(tickRow(works.find(w=>w.id===id)||{id}))});
     });
