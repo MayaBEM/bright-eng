@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://nsvsuzsfhznfiwhatluj.supabase.co; manifest-src 'self'; base-uri 'none'; form-action 'none'">
-<meta name="mv-build" content="b1fee7ffb6">
+<meta name="mv-build" content="20d26c2029">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -59,6 +59,10 @@ article.open{grid-column:1/-1;border:2px solid var(--ink)}
 .has{display:block;font-size:11px;color:var(--soft);margin-top:1px}
 .more{flex:none;min-width:0;padding:6px 8px 10px;border-top:1px solid var(--line);overflow-wrap:break-word}
 article.open .row{flex-grow:0}
+/* การ์ดพับอยู่เสมอ แตะหัวการ์ดเพื่อกาง/พับ (29 ธ.ค.): ช่องติ๊กเห็นเฉพาะตอนกาง */
+.row>.title{position:relative;padding-right:24px}
+.row>.title::after{content:'\25BE';position:absolute;right:7px;top:5px;font-size:15px}
+article.open .row>.title::after{content:'\25B4'}
 .kind,.date{font-size:12px;color:var(--soft)}
 .note{font-size:13.5px;margin:2px 0}
 .links,.copyrow{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px;align-items:center}
@@ -107,6 +111,7 @@ article,.more,.sheet,.toast{min-width:0;overflow-wrap:anywhere}
 .eps .tick{min-width:0;gap:4px;padding:3px 4px;font-size:12px}
 .eps .tick i{width:18px;height:18px}
 .eps .tick span{min-width:0}
+article:not(.open)>.ticks{display:none}
 .tick small{display:block;font-size:11px;font-weight:500;color:var(--soft)}
 .script{margin-top:6px;background:#fff;border-top:1px solid var(--line);padding-top:6px;font-size:14.5px;line-height:1.6}
 .script div{white-space:pre-wrap;overflow-wrap:anywhere;min-height:.8em}
@@ -395,7 +400,7 @@ function render(){
   const q=$('q').value.trim().toLowerCase();
   const shown=works.filter(w=>match(w,filter)&&(!q||plain([w.title,w.kind,w.status,w.note].join(' ')).toLowerCase().includes(q)))
     .sort((a,b)=>(RANK[a.st]??3)-(RANK[b.st]??3)||(a.order??999)-(b.order??999));
-  const count=$('count');count.textContent='แตะชื่องานเพื่อดูคลิปและปุ่มก๊อป';
+  const count=$('count');count.textContent='แตะหัวการ์ดเพื่อกางหรือพับ';
   const list=$('list');list.textContent='';
   const known=['series','review','bem','kit'];
   const where=w=>done(w)?'done':w.post?(checked(w)?'checked':'post'):w.group==='plan'?'plan':filter==='all'&&!q&&(w.st==='wait'||w.st==='ready')?'now':(known.includes(w.group)?w.group:'kit');
