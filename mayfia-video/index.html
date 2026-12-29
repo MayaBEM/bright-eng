@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://nsvsuzsfhznfiwhatluj.supabase.co; manifest-src 'self'; base-uri 'none'; form-action 'none'">
-<meta name="mv-build" content="4226f101d1">
+<meta name="mv-build" content="03be64eb18">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -76,19 +76,13 @@ h1 button{font:inherit;color:inherit;background:none;border:0;padding:0;min-heig
 article{scroll-margin-top:62px}
 .btn:disabled{opacity:.6}
 h1 button:focus-visible,.duo:focus-visible{outline:3px solid #f59f00;outline-offset:-3px}
-.donebar{position:fixed;left:0;right:0;bottom:0;z-index:15;display:flex;gap:10px;align-items:center;justify-content:center;padding:8px 10px calc(8px + env(safe-area-inset-bottom,0px));background:var(--ink);color:#fff;font-size:14px;font-weight:700}
-.donebar[hidden]{display:none}
-.donebar .btn{background:var(--berry);border-color:#fff;color:#fff;min-height:48px;min-width:160px;font-size:16px;font-weight:700}
-.donebar span{min-width:0;line-height:1.35}
-.donebar .btn{flex:none}
-.holding .toast{bottom:calc(76px + env(safe-area-inset-bottom,0px))}
-@media (pointer:coarse){
-.donebar{left:8px;right:8px;bottom:calc(88px + env(safe-area-inset-bottom,0px));padding:8px 10px}
-.holding .toast{bottom:calc(164px + env(safe-area-inset-bottom,0px))}
-.holding .wrap{padding-bottom:calc(190px + env(safe-area-inset-bottom,0px))}
-}
+.okbtn{flex:1 0 100%;min-height:46px;margin:4px 6px 6px;border:2px solid var(--berry);background:#fff;color:var(--berry);font-size:14px;font-weight:700;line-height:1.3;padding:4px 6px}
+.okbtn.pending{background:var(--berry);color:#fff}
+.okbtn:disabled{opacity:.6}
+.okbtn:focus-visible{outline:3px solid #f59f00;outline-offset:2px}
 .toast{z-index:16;position:fixed;left:8px;right:8px;bottom:calc(10px + env(safe-area-inset-bottom));max-width:560px;margin:0 auto;background:var(--ink);color:#fff;padding:8px 10px;display:flex;gap:8px;align-items:center;justify-content:space-between;font-size:14px}
 .toast[hidden],.sheet[hidden]{display:none}
+@media (pointer:coarse){.toast{bottom:calc(88px + env(safe-area-inset-bottom,0px))}}
 .sheet{z-index:30;position:fixed;inset:0;background:var(--bg);padding:10px;display:flex;flex-direction:column;gap:8px}
 .sheet pre{flex:1;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.7 Anuphan,system-ui,sans-serif;background:#fff;border:1px solid var(--line);padding:10px;user-select:text;-webkit-user-select:text}
 .sheet .bar{margin:0;justify-content:flex-end}
@@ -155,7 +149,6 @@ article,.more,.sheet,.toast{min-width:0;overflow-wrap:anywhere}
 <p class="status" id="count">กำลังโหลดรายการ</p>
 <main id="list"></main>
 </div>
-<div class="donebar" id="donebar" hidden><span id="dmsg" role="status"></span><button type="button" class="btn" id="dbtn">ติ๊กครบแล้ว</button></div>
 <div class="toast" id="toast" role="status" hidden><span id="tmsg"></span><button type="button" class="btn" id="tview">ดูข้อความ</button></div>
 <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="ข้อความ" hidden>
   <div class="glabel" id="shead"></div>
@@ -196,13 +189,12 @@ const hasDrive=w=>links(w).some(l=>l.url.startsWith('https://drive.google.com/')
 /* ติ๊ก "โพสต์แล้ว" = งานเสร็จ: ย้ายลงหมวดล่างสุดเอง และไม่นับในตัวกรองที่ยังต้องทำ */
 /* a "posted" tick older than the newest ready piece (postAt) no longer hides the card */
 const fresh=(w,t)=>!!t&&!(w.post&&w.postAt&&Date.parse(w.postAt)>Date.parse(t));
-/* ระหว่างติ๊ก การ์ดอยู่ที่เดิม: การจัดหมวดใช้ติ๊กชุดก่อนเริ่มติ๊ก (shownTicks) จนกว่าจะกด "ติ๊กครบแล้ว" */
-let shownTicks=null;
-const held=new Set();
-const view=()=>shownTicks||ticks;
-const done=w=>fresh(w,view()[w.id]?.posted);
+/* ระหว่างติ๊ก การ์ดอยู่ที่เดิม: การ์ดที่เพิ่งติ๊กจัดหมวดตามติ๊กเดิม (hold) จนกว่าจะกด "ติ๊กครบแล้ว" บนการ์ดนั้น */
+const hold=new Map();
+const view=id=>hold.has(id)?hold.get(id):ticks[id];
+const done=w=>fresh(w,view(w.id)?.posted);
 /* ติ๊ก "เช็กแล้ว" (เมย่าเช็กเองก่อนโพสต์): การ์ดพร้อมโพสต์ย้ายไปรวมที่หมวดเช็กแล้ว; มีชิ้นใหม่หลังติ๊ก = รอเช็กอีกรอบ */
-const checked=w=>!!w.post&&!done(w)&&fresh(w,view()[w.id]?.checked);
+const checked=w=>!!w.post&&!done(w)&&fresh(w,view(w.id)?.checked);
 const match=(w,f)=>f==='all'||(f==='posted'?done(w):f==='nodrive'?!hasDrive(w):!done(w)&&(f==='ready'?!!w.post&&!checked(w):f==='checked'?checked(w):w.st===f));
 
 async function put(t){
@@ -276,7 +268,7 @@ function detail(w){
 }
 /* โพสต์ที่ตั้งเวลาไว้ (field scheduled) ยังไม่ถึงเวลา: บอกว่าตั้งเวลาไว้ ไม่บอกว่าโพสต์แล้ว */
 function postedLabel(w){
-  const t=Date.parse(view()[w.id]?.scheduled);
+  const t=Date.parse(view(w.id)?.scheduled);
   if(!(t>Date.now()))return 'โพสต์แล้ว';
   const d=new Date(t+7*36e5);
   return 'ตั้งเวลาโพสต์ '+d.getUTCDate()+' '+MONTHS[d.getUTCMonth()]+' '+d.toISOString().slice(11,16);
@@ -297,7 +289,7 @@ function tickRow(w){
   const row=el('div','ticks');row.dataset.id=w.id;
   /* ช่องแพลตฟอร์ม มีเฉพาะงานที่พร้อมโพสต์หรือโพสต์ไปแล้ว */
   const plats=el('div','plats');
-  const showPlats=!!(w.post||view()[w.id]?.posted||ticks[w.id]?.posted||PLATFORMS.some(([k])=>view()[w.id]?.[k]||ticks[w.id]?.[k]));
+  const showPlats=!!(w.post||view(w.id)?.posted||ticks[w.id]?.posted||PLATFORMS.some(([k])=>view(w.id)?.[k]||ticks[w.id]?.[k]));
   [...TICKS,...(showPlats?PLATFORMS:[])].forEach(([k,label])=>{
     const plat=PLATFORMS.some(p=>p[0]===k);
     /* ช่องเช็กแล้ว มีเฉพาะงานที่พร้อมโพสต์ */
@@ -313,27 +305,24 @@ function tickRow(w){
       if(plat)delete next[k+'_at'];
       let now=row;
       const redraw=()=>{const r=tickRow(w);now.replaceWith(r);now=r};
-      if(!shownTicks)shownTicks={...ticks};
-      ticks[w.id]=next;saving.add(w.id);redraw();bar();
-      let ok=true;
-      try{await saveTick(w.id,next)}catch(e){ok=false;ticks[w.id]=was;say('บันทึกไม่สำเร็จ ลองติ๊กอีกครั้ง')}
-      saving.delete(w.id);if(ok)held.add(w.id);redraw();bar();
+      const first=!hold.has(w.id);
+      if(first)hold.set(w.id,ticks[w.id]);
+      ticks[w.id]=next;saving.add(w.id);redraw();
+      try{await saveTick(w.id,next)}catch(e){ticks[w.id]=was;if(first)hold.delete(w.id);say('บันทึกไม่สำเร็จ ลองติ๊กอีกครั้ง')}
+      saving.delete(w.id);redraw();
     };
     (plat?plats:row).append(b);
   });
   if(showPlats)row.append(plats);
+  /* ปุ่มของการ์ดใบนี้: ติ๊กครบแล้วกด การ์ดใบนี้ใบเดียวจึงย้ายหมวด (ติ๊กถูกบันทึกทันทีที่กดช่อง) */
+  const ok=el('button','okbtn'+(hold.has(w.id)?' pending':''),saving.has(w.id)?'กำลังบันทึก…':'ติ๊กครบแล้ว');ok.type='button';
+  ok.disabled=!saveTick||saving.has(w.id);
+  ok.onclick=()=>{if(saving.has(w.id))return;if(!hold.delete(w.id)){say('การ์ดนี้ยังไม่ได้ติ๊กอะไรใหม่');return}regroup();say('บันทึกแล้ว จัดการ์ดเข้าหมวดแล้ว')};
+  row.append(ok);
   return row;
 }
 function regroup(){const y=window.scrollY;render();window.scrollTo(0,y)}
-/* แถบล่าง: บอกว่าบันทึกแล้วกี่งาน และปุ่มจัดหมวดใหม่เมื่อติ๊กครบ (ติ๊กถูกบันทึกทันทีที่กด) */
-function bar(){
-  /* แถบเห็นตลอดเมื่อรายการขึ้นแล้ว จะได้รู้ว่ามีปุ่มก่อนเริ่มติ๊ก */
-  $('donebar').hidden=!loaded;document.body.classList.toggle('holding',loaded);
-  $('dbtn').disabled=saving.size>0;
-  $('dmsg').textContent=saving.size?'กำลังบันทึก…':held.size?'บันทึกแล้ว '+held.size+' งาน':shownTicks?'ยังบันทึกไม่สำเร็จ':'ติ๊กครบแล้วกดปุ่มนี้';
-}
-function release(){shownTicks=null;held.clear();bar()}
-$('dbtn').onclick=()=>{if(saving.size)return;const n=held.size;release();regroup();say(n?'บันทึกแล้ว '+n+' งาน จัดหมวดใหม่แล้ว':'ยังไม่ได้ติ๊กอะไรใหม่')};
+function release(){hold.clear()}
 function card(w){
   const a=el('article'),b=el('button','row'),under=el('span','under'),info=el('span','info');b.type='button';a.dataset.id=w.id;
   b.append(text(el('span','title'),w.title));
@@ -351,7 +340,7 @@ function tiles(){
   const box=$('tiles');box.textContent='';
   FILTERS.forEach(([k,label])=>{const b=el('button','tile');b.type='button';b.setAttribute('aria-pressed',String(k===filter));
     b.append(el('b','',loaded?works.filter(w=>match(w,k)).length:'-'),el('span','',label));
-    b.onclick=()=>{if(k===filter&&!shownTicks)return;remember();release();setFilter(k);render()};box.append(b)});
+    b.onclick=()=>{if(k===filter&&!hold.size)return;remember();release();setFilter(k);render()};box.append(b)});
   const a=el('a','tile go');a.href=PHOTOS;a.target='_blank';a.rel='noopener';a.append(el('b','','เปิด'),el('span','','โฟลเดอร์คลิป'));box.append(a);
 }
 /* ทำล่าสุด: งานที่เพิ่งส่งอยู่บนสุดของหน้าแรก เรียงตาม field latest (เวลาส่งงานล่าสุด) หรือ added */
@@ -377,7 +366,6 @@ function latest(list){
 function render(){
   tiles();
   if(!loaded)return;
-  bar();
   const q=$('q').value.trim().toLowerCase();
   const shown=works.filter(w=>match(w,filter)&&(!q||plain([w.title,w.kind,w.status,w.note].join(' ')).toLowerCase().includes(q)))
     .sort((a,b)=>(RANK[a.st]??3)-(RANK[b.st]??3)||(a.order??999)-(b.order??999));
@@ -393,7 +381,7 @@ function render(){
     if(g==='plan'){const t=w=>Date.parse(w.added)||9e15;rows.sort((a,b)=>t(b)-t(a))}
     /* พร้อมโพสต์ = รูปที่ใส่ข้อความแล้ว หรือคลิปที่ใส่ซับแล้ว (field post บอกว่ามีอะไร); ติ๊ก "โพสต์แล้ว" แล้วย้ายลงล่าง */
     if(g==='post'||g==='checked')rows.sort((a,b)=>when(b)-when(a));
-    if(g==='done'){const t=w=>Date.parse(view()[w.id]?.posted)||0;rows.sort((a,b)=>t(b)-t(a))}
+    if(g==='done'){const t=w=>Date.parse(view(w.id)?.posted)||0;rows.sort((a,b)=>t(b)-t(a))}
     const h=el('h2');h.append(text(el('span'),name+' '+rows.length));const grid=el('div','grid');rows.forEach(w=>grid.append(card(w)));list.append(h,grid);
   });
   if(!shown.length)list.append(el('p','empty',works.length?'ไม่มีงานที่ตรงกับตัวกรองนี้':'ยังไม่มีงานในรายการ'));
@@ -555,7 +543,7 @@ async function load(){
 }
 const APP=['nav','tiles','bar','count','list','home2'];
 const menu=on=>{$('menu').hidden=!on;$('home2').setAttribute('aria-expanded',String(on))};
-function showApp(on){APP.forEach(i=>$(i).hidden=!on);menu(false);$('login').hidden=on;if(!on){$('donebar').hidden=true;document.body.classList.remove('holding')}}
+function showApp(on){APP.forEach(i=>$(i).hidden=!on);menu(false);$('login').hidden=on}
 /* the profile picture opens the menu with log out; a tap elsewhere or Escape closes it */
 $('home2').onclick=()=>menu($('menu').hidden);
 document.addEventListener('click',e=>{if(!$('menu').hidden&&!e.target.closest('#menu,#home2'))menu(false)});
