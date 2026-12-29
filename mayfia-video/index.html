@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://nsvsuzsfhznfiwhatluj.supabase.co; manifest-src 'self'; base-uri 'none'; form-action 'none'">
-<meta name="mv-build" content="ebb4e9cda1">
+<meta name="mv-build" content="3a5d58f776">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -416,6 +416,7 @@ function render(){
   if(picked.length){
     const h=el('h2');h.append(text(el('span'),'งานที่กดมา '+picked.length));
     const all=el('button','allbtn','ดูงานทั้งหมด');all.type='button';all.onclick=()=>{endJump();open.clear();render();window.scrollTo(0,0)};
+    if(jumpNew&&picked.length===1)open.add(picked[0].id);
     const grid=el('div','grid');picked.forEach(w=>grid.append(card(w)));list.append(h,grid,all);
     paint();
     if(jumpNew){jumpNew=false;h.scrollIntoView({block:'start'})}
