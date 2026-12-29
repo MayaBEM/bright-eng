@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://nsvsuzsfhznfiwhatluj.supabase.co; manifest-src 'self'; base-uri 'none'; form-action 'none'">
-<meta name="mv-build" content="081a515354">
+<meta name="mv-build" content="69b52daf19">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -94,7 +94,9 @@ article,.more,.sheet,.toast{min-width:0;overflow-wrap:anywhere}
 .tick:focus-visible{outline:3px solid #f59f00;outline-offset:-3px}
 .tick:disabled{opacity:.5}
 .plats{flex:1 0 100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border-top:1px dashed var(--line)}
-.plats .tick{min-width:0}
+.plats .tick{min-width:0;gap:4px;padding:3px 4px;font-size:12px}
+.plats .tick i{width:18px;height:18px}
+.plats .tick span{overflow-wrap:normal;min-width:0}
 .tick small{display:block;font-size:11px;font-weight:500;color:var(--soft)}
 .script{margin-top:6px;background:#fff;border-top:1px solid var(--line);padding-top:6px;font-size:14.5px;line-height:1.6}
 .script div{white-space:pre-wrap;overflow-wrap:anywhere;min-height:.8em}
@@ -266,7 +268,7 @@ function postedLabel(w){
 /* ช่องติ๊กของเมย่า: เจ้าของหน้าติ๊กเองเท่านั้น */
 const TICKS=[['img','เจนรูปเสร็จแล้ว'],['checked','เช็กแล้ว'],['posted','โพสต์แล้ว']];
 /* สถานะรายแพลตฟอร์ม: เวลาที่ติ๊กอยู่ใน field ชื่อแพลตฟอร์ม, เวลาที่ตั้งให้โพสต์ออกอยู่ใน <ชื่อ>_at */
-const PLATFORMS=[['tiktok','TikTok'],['facebook','Facebook'],['instagram','IG'],['youtube','YouTube']];
+const PLATFORMS=[['tiktok','TikTok'],['facebook','FB'],['instagram','IG'],['youtube','YouTube']];
 function whenPosts(v){
   const t=Date.parse(v);
   if(!t)return '';
