@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://nsvsuzsfhznfiwhatluj.supabase.co; manifest-src 'self'; base-uri 'none'; form-action 'none'">
-<meta name="mv-build" content="20d26c2029">
+<meta name="mv-build" content="ebb4e9cda1">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -112,6 +112,7 @@ article,.more,.sheet,.toast{min-width:0;overflow-wrap:anywhere}
 .eps .tick i{width:18px;height:18px}
 .eps .tick span{min-width:0}
 article:not(.open)>.ticks{display:none}
+.allbtn{display:block;width:100%;min-height:46px;margin-top:10px;border:2px solid var(--ink);background:transparent;color:var(--ink);font:700 15px/1.4 inherit;font-family:inherit}
 .tick small{display:block;font-size:11px;font-weight:500;color:var(--soft)}
 .script{margin-top:6px;background:#fff;border-top:1px solid var(--line);padding-top:6px;font-size:14.5px;line-height:1.6}
 .script div{white-space:pre-wrap;overflow-wrap:anywhere;min-height:.8em}
@@ -173,6 +174,15 @@ let PHOTOS='';
 const $=id=>document.getElementById(id);
 let works=[],filter='all',loaded=false,last=null,toastTimer;
 const open=new Set();
+/* ลิงก์เข้างานตรง ๆ (29 ธ.ค.): ...#job=<id การ์ด> หรือหลายใบคั่นด้วยจุลภาค แสดงเฉพาะงานนั้น (ใบเดียวกางให้เลย) */
+let jump=null,jumpNew=false;
+function readJump(){
+  const m=/^#job=([\w.,-]+)$/.exec(location.hash);jump=m?m[1].split(',').filter(Boolean):null;jumpNew=!!jump;
+  if(jump&&jump.length===1)open.add(jump[0]);
+}
+function endJump(){if(!jump)return false;jump=null;try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}return true}
+readJump();
+window.addEventListener('hashchange',()=>{open.clear();readJump();render()});
 /* 27 ธ.ค.: พรอมต์รูป Codex ของงานเหล่านี้ เติมคำสั่งเซฟเข้าโฟลเดอร์ของชุดตอนกดก๊อป */
 let SAVE_CHECK=new Set();
 let SAVE_NOTE='';
@@ -371,7 +381,7 @@ function tiles(){
   const box=$('tiles');box.textContent='';
   FILTERS.forEach(([k,label])=>{const b=el('button','tile');b.type='button';b.setAttribute('aria-pressed',String(k===filter));
     b.append(el('b','',loaded?works.filter(w=>match(w,k)).length:'-'),el('span','',label));
-    b.onclick=()=>{if(k===filter&&!hold.size)return;remember();release();setFilter(k);render()};box.append(b)});
+    b.onclick=()=>{if(k===filter&&!hold.size&&!jump)return;remember();endJump();release();setFilter(k);render()};box.append(b)});
   const a=el('a','tile go');a.href=PHOTOS;a.target='_blank';a.rel='noopener';a.append(el('b','','เปิด'),el('span','','โฟลเดอร์คลิป'));box.append(a);
 }
 /* ทำล่าสุด: งานที่เพิ่งส่งอยู่บนสุดของหน้าแรก เรียงตาม field latest (เวลาส่งงานล่าสุด) หรือ added */
@@ -402,6 +412,15 @@ function render(){
     .sort((a,b)=>(RANK[a.st]??3)-(RANK[b.st]??3)||(a.order??999)-(b.order??999));
   const count=$('count');count.textContent='แตะหัวการ์ดเพื่อกางหรือพับ';
   const list=$('list');list.textContent='';
+  const picked=jump?jump.map(id=>works.find(w=>w.id===id)).filter(Boolean):[];
+  if(picked.length){
+    const h=el('h2');h.append(text(el('span'),'งานที่กดมา '+picked.length));
+    const all=el('button','allbtn','ดูงานทั้งหมด');all.type='button';all.onclick=()=>{endJump();open.clear();render();window.scrollTo(0,0)};
+    const grid=el('div','grid');picked.forEach(w=>grid.append(card(w)));list.append(h,grid,all);
+    paint();
+    if(jumpNew){jumpNew=false;h.scrollIntoView({block:'start'})}
+    return;
+  }
   const known=['series','review','bem','kit'];
   const where=w=>done(w)?'done':w.post?(checked(w)?'checked':'post'):w.group==='plan'?'plan':filter==='all'&&!q&&(w.st==='wait'||w.st==='ready')?'now':(known.includes(w.group)?w.group:'kit');
   if(!q)latest(list);
@@ -431,12 +450,13 @@ function paint(){
 }
 new ResizeObserver(paint).observe($('list'));
 let lastQ='';
-$('q').addEventListener('input',()=>{const q=$('q').value;if(q&&!lastQ)remember({...snap(),q:''});lastQ=q;render()});
-const atHome=()=>filter==='all'&&!$('q').value&&!open.size;
-function reset(){release();setFilter('all');$('q').value=lastQ='';open.clear();render()}
+$('q').addEventListener('input',()=>{endJump();const q=$('q').value;if(q&&!lastQ)remember({...snap(),q:''});lastQ=q;render()});
+const atHome=()=>filter==='all'&&!$('q').value&&!open.size&&!jump;
+function reset(){endJump();release();setFilter('all');$('q').value=lastQ='';open.clear();render()}
 function home(){if(!atHome())remember();reset();window.scrollTo(0,0)}
 $('home').onclick=$('home2').onclick=home;
 $('back').onclick=()=>{
+  if(endJump()){open.clear();render();window.scrollTo(0,0);return}
   const s=hist.pop();
   if(!s){if(!atHome())reset();window.scrollTo(0,0);return}
   release();setFilter(s.filter);$('q').value=lastQ=s.q;open.clear();s.open.forEach(id=>open.add(id));render();window.scrollTo(0,s.y);
@@ -648,7 +668,7 @@ async function newPage(){
   try{
     const t=await (await fetch('./?check='+Date.now(),{cache:'no-store'})).text();
     const b=t.match(/name="mv-build" content="(\w+)"/)?.[1];
-    if(BUILD&&b&&b!==BUILD){location.replace('./?v='+b);return true}
+    if(BUILD&&b&&b!==BUILD){location.replace('./?v='+b+location.hash);return true}
   }catch(e){}
   return false;
 }
