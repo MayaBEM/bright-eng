@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://nsvsuzsfhznfiwhatluj.supabase.co; manifest-src 'self'; base-uri 'none'; form-action 'none'">
-<meta name="mv-build" content="03be64eb18">
+<meta name="mv-build" content="b1fee7ffb6">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -76,7 +76,7 @@ h1 button{font:inherit;color:inherit;background:none;border:0;padding:0;min-heig
 article{scroll-margin-top:62px}
 .btn:disabled{opacity:.6}
 h1 button:focus-visible,.duo:focus-visible{outline:3px solid #f59f00;outline-offset:-3px}
-.okbtn{flex:1 0 100%;min-height:46px;margin:4px 6px 6px;border:2px solid var(--berry);background:#fff;color:var(--berry);font-size:14px;font-weight:700;line-height:1.3;padding:4px 6px}
+.okbtn{flex:0 0 calc(100% - 12px);min-width:0;min-height:46px;margin:4px 6px 6px;border:2px solid var(--berry);background:#fff;color:var(--berry);font-size:14px;font-weight:700;line-height:1.3;padding:4px 6px}
 .okbtn.pending{background:var(--berry);color:#fff}
 .okbtn:disabled{opacity:.6}
 .okbtn:focus-visible{outline:3px solid #f59f00;outline-offset:2px}
@@ -102,6 +102,11 @@ article,.more,.sheet,.toast{min-width:0;overflow-wrap:anywhere}
 .plats .tick{min-width:0;gap:4px;padding:3px 4px;font-size:12px}
 .plats .tick i{width:18px;height:18px}
 .plats .tick span{overflow-wrap:normal;min-width:0}
+.eps{flex:1 0 100%;min-width:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));border-top:1px dashed var(--line)}
+.eps .epshead{grid-column:1/-1;padding:5px 6px 1px;font-size:12px;font-weight:700;color:var(--soft);line-height:1.4}
+.eps .tick{min-width:0;gap:4px;padding:3px 4px;font-size:12px}
+.eps .tick i{width:18px;height:18px}
+.eps .tick span{min-width:0}
 .tick small{display:block;font-size:11px;font-weight:500;color:var(--soft)}
 .script{margin-top:6px;background:#fff;border-top:1px solid var(--line);padding-top:6px;font-size:14.5px;line-height:1.6}
 .script div{white-space:pre-wrap;overflow-wrap:anywhere;min-height:.8em}
@@ -283,6 +288,20 @@ function whenPosts(v){
   const d=new Date(t+7*36e5);
   return d.getUTCDate()+' '+MONTHS[d.getUTCMonth()]+' '+d.toISOString().slice(11,16);
 }
+/* ช่องติ๊กแยกตอน (29 ธ.ค.): ติ๊ก = ตอนนั้นโอเค, ไม่ติ๊ก = ต้องแก้ เก็บคู่กับติ๊กอื่น ใช้คีย์ "ep_ชื่อตอน" */
+const series=(unit,n)=>Array.from({length:n},(_,i)=>unit+' '+(i+1));
+/* จำนวนตอน: field eps ของงาน ถ้าไม่มีก็อ่านจากชื่อและชนิดงาน ("10 ตอน", "7 เรื่อง", "ตอน 3/10"); การ์ดก๊อปรวมไม่มีช่อง */
+function episodes(w){
+  if(Array.isArray(w.eps))return w.eps.filter(x=>typeof x==='string'&&x);
+  const title=String(w.title||'').replace(/\|/g,' '),kind=String(w.kind||'').replace(/\|/g,' ');
+  if((title+kind).includes('ก๊อปรวม'))return [];
+  const part=(kind+' '+title).match(/ตอน\s*(\d+)\s*\/\s*\d+/);
+  if(part)return ['ตอน '+part[1]];
+  const many=kind.match(/(\d+)\s*(ตอน|เรื่อง)/)||title.match(/(\d+)\s*(ตอน|เรื่อง)/);
+  if(many&&+many[1]>1&&+many[1]<=30)return series(many[2],+many[1]);
+  const one=title.match(/^\s*(?:ใหม่\s+)?(ตอน|เรื่อง)\s*(\d+)/);
+  return one?[one[1]+' '+one[2]]:[];
+}
 let ticks={},saveTick=null;
 const saving=new Set();
 function tickRow(w){
@@ -290,7 +309,13 @@ function tickRow(w){
   /* ช่องแพลตฟอร์ม มีเฉพาะงานที่พร้อมโพสต์หรือโพสต์ไปแล้ว */
   const plats=el('div','plats');
   const showPlats=!!(w.post||view(w.id)?.posted||ticks[w.id]?.posted||PLATFORMS.some(([k])=>view(w.id)?.[k]||ticks[w.id]?.[k]));
-  [...TICKS,...(showPlats?PLATFORMS:[])].forEach(([k,label])=>{
+  const eps=episodes(w),box=el('div','eps');
+  if(eps.length){
+    const got=eps.filter(e=>ticks[w.id]?.['ep_'+e]).length;
+    box.append(el('div','epshead',(eps.length>1?'ตอนที่โอเคแล้ว '+got+'/'+eps.length:'ตรวจตอนนี้')+' (ไม่ติ๊ก = ต้องแก้)'));
+  }
+  [...TICKS,...(showPlats?PLATFORMS:[]),...eps.map(e=>['ep_'+e,eps.length>1?e:e+' โอเคแล้ว'])].forEach(([k,label])=>{
+    const ep=k.startsWith('ep_');
     const plat=PLATFORMS.some(p=>p[0]===k);
     /* ช่องเช็กแล้ว มีเฉพาะงานที่พร้อมโพสต์ */
     if(k==='checked'&&(!w.post||(done(w)&&!fresh(w,ticks[w.id]?.checked))))return;
@@ -311,9 +336,10 @@ function tickRow(w){
       try{await saveTick(w.id,next)}catch(e){ticks[w.id]=was;if(first)hold.delete(w.id);say('บันทึกไม่สำเร็จ ลองติ๊กอีกครั้ง')}
       saving.delete(w.id);redraw();
     };
-    (plat?plats:row).append(b);
+    (ep?box:plat?plats:row).append(b);
   });
   if(showPlats)row.append(plats);
+  if(eps.length)row.append(box);
   /* ปุ่มของการ์ดใบนี้: ติ๊กครบแล้วกด การ์ดใบนี้ใบเดียวจึงย้ายหมวด (ติ๊กถูกบันทึกทันทีที่กดช่อง) */
   const ok=el('button','okbtn'+(hold.has(w.id)?' pending':''),saving.has(w.id)?'กำลังบันทึก…':'ติ๊กครบแล้ว');ok.type='button';
   ok.disabled=!saveTick||saving.has(w.id);
