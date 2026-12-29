@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://nsvsuzsfhznfiwhatluj.supabase.co; manifest-src 'self'; base-uri 'none'; form-action 'none'">
-<meta name="mv-build" content="78e0864e4c">
+<meta name="mv-build" content="c3d358c2b2">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -29,8 +29,8 @@ h1{font-size:28px;line-height:1.25;font-weight:700;padding-bottom:3px}
 h1 b{color:#fff;background:var(--berry);padding:0 6px}
 header p{flex:1;font-size:12px;color:var(--soft);padding-bottom:6px;min-width:0}
 header img{height:54px;width:auto;display:block}
-.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin-top:6px}
-@media(min-width:800px){.tiles{grid-template-columns:repeat(9,minmax(0,1fr))}}
+.tiles{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin-top:6px}
+@media(min-width:800px){.tiles{grid-template-columns:repeat(10,minmax(0,1fr))}}
 .tile{min-height:42px;border:1.5px solid var(--line);background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;font-size:11.5px;line-height:1.3;text-decoration:none;color:var(--ink);padding:2px}
 .tile b{font-size:16px;line-height:1.2}
 .tile[aria-pressed=true]{background:var(--berry);border-color:var(--berry);color:#fff}
@@ -55,7 +55,7 @@ article.open{grid-column:1/-1;border:2px solid var(--ink)}
 .latest button{display:flex;gap:7px;align-items:center;width:100%;min-width:0;min-height:40px;border:1px solid var(--line);background:#fff;text-align:left;padding:4px 7px;font-size:13.5px;font-weight:700;line-height:1.35}
 .latest .time{flex:none;min-width:46px;text-align:center;font-size:12px;background:#ffd8e4;padding:1px 4px}
 .st{display:inline-block;font-size:11px;font-weight:600;padding:0 5px;margin-top:1px}
-.st.checked{background:#2b8a3e;color:#fff}.st.wait{background:#ffd43b}.st.ready{background:#b2f2bb}.st.prep{background:#ffd8e4}.st.unknown{background:#e9e4ea}.st.ref{background:#d0ebff}
+.st.checked{background:#2b8a3e;color:#fff}.st.posted{background:#2b1a2e;color:#fff}.st.wait{background:#ffd43b}.st.ready{background:#b2f2bb}.st.prep{background:#ffd8e4}.st.unknown{background:#e9e4ea}.st.ref{background:#d0ebff}
 .has{display:block;font-size:11px;color:var(--soft);margin-top:1px}
 .more{flex:none;min-width:0;padding:6px 8px 10px;border-top:1px solid var(--line);overflow-wrap:break-word}
 article.open .row{flex-grow:0}
@@ -146,8 +146,8 @@ article,.more,.sheet,.toast{min-width:0;overflow-wrap:anywhere}
   <div class="bar"><button type="button" class="btn copy" id="scopy">ก๊อปข้อความ</button><button type="button" class="btn" id="sclose">ปิด</button></div>
 </div>
 <script type="module">
-const GROUPS=[['post','พร้อมโพสต์ ยังไม่ได้เช็ก'],['checked','เช็กแล้ว รอโพสต์'],['plan','แผนที่ต้องทำ'],['now','รอคุณ'],['series','การ์ตูน'],['review','คลิปรีวิว'],['bem','คลิป Bright EngMath'],['kit','รับงาน รูป และเครื่องมือ'],['done','งานที่เสร็จแล้ว']];
-const FILTERS=[['all','ทั้งหมด'],['wait','รอคุณ'],['ready','พร้อมโพสต์'],['checked','เช็กแล้ว'],['prep','กำลังเตรียม'],['unknown','รอตรวจไฟล์'],['ref','ของประกอบ'],['nodrive','ไม่มี Drive']];
+const GROUPS=[['post','พร้อมโพสต์ ยังไม่ได้เช็ก'],['checked','เช็กแล้ว รอโพสต์'],['plan','แผนที่ต้องทำ'],['now','รอคุณ'],['series','การ์ตูน'],['review','คลิปรีวิว'],['bem','คลิป Bright EngMath'],['kit','รับงาน รูป และเครื่องมือ'],['done','โพสต์แล้ว']];
+const FILTERS=[['all','ทั้งหมด'],['wait','รอคุณ'],['ready','พร้อมโพสต์'],['checked','เช็กแล้ว'],['posted','โพสต์แล้ว'],['prep','กำลังเตรียม'],['unknown','รอตรวจไฟล์'],['ref','ของประกอบ'],['nodrive','ไม่มี Drive']];
 const RANK={wait:0,ready:1,prep:2,unknown:3,ref:4};
 let PHOTOS='';
 const $=id=>document.getElementById(id);
@@ -182,7 +182,7 @@ const fresh=(w,t)=>!!t&&!(w.post&&w.postAt&&Date.parse(w.postAt)>Date.parse(t));
 const done=w=>fresh(w,ticks[w.id]?.posted);
 /* ติ๊ก "เช็กแล้ว" (เมย่าเช็กเองก่อนโพสต์): การ์ดพร้อมโพสต์ย้ายไปรวมที่หมวดเช็กแล้ว; มีชิ้นใหม่หลังติ๊ก = รอเช็กอีกรอบ */
 const checked=w=>!!w.post&&!done(w)&&fresh(w,ticks[w.id]?.checked);
-const match=(w,f)=>f==='all'||(f==='nodrive'?!hasDrive(w):!done(w)&&(f==='ready'?!!w.post&&!checked(w):f==='checked'?checked(w):w.st===f));
+const match=(w,f)=>f==='all'||(f==='posted'?done(w):f==='nodrive'?!hasDrive(w):!done(w)&&(f==='ready'?!!w.post&&!checked(w):f==='checked'?checked(w):w.st===f));
 
 async function put(t){
   try{await navigator.clipboard.writeText(t);return true}catch(e){}
@@ -253,6 +253,13 @@ function detail(w){
   if(w.date)d.append(text(el('div','date'),'ข้อมูล ณ '+w.date));
   return d;
 }
+/* โพสต์ที่ตั้งเวลาไว้ (field scheduled) ยังไม่ถึงเวลา: บอกว่าตั้งเวลาไว้ ไม่บอกว่าโพสต์แล้ว */
+function postedLabel(w){
+  const t=Date.parse(ticks[w.id]?.scheduled);
+  if(!(t>Date.now()))return 'โพสต์แล้ว';
+  const d=new Date(t+7*36e5);
+  return 'ตั้งเวลาโพสต์ '+d.getUTCDate()+' '+MONTHS[d.getUTCMonth()]+' '+d.toISOString().slice(11,16);
+}
 /* ช่องติ๊กของเมย่า: เจ้าของหน้าติ๊กเองเท่านั้น */
 const TICKS=[['img','เจนรูปเสร็จแล้ว'],['checked','เช็กแล้ว'],['posted','โพสต์แล้ว']];
 let ticks={},saveTick=null;
@@ -276,6 +283,7 @@ function tickRow(w){
       saving.delete(w.id);redraw();
       if(k!=='img')regroup();
       if(ok&&k==='checked'&&!on)say('ย้ายไปหมวดเช็กแล้ว');
+      if(ok&&k==='posted'&&!on)say('ย้ายไปหมวดโพสต์แล้ว');
     };
     row.append(b);
   });
@@ -286,7 +294,7 @@ function card(w){
   const a=el('article'),b=el('button','row'),under=el('span','under'),info=el('span','info');b.type='button';a.dataset.id=w.id;
   b.append(text(el('span','title'),w.title));
   if(typeof w.img==='string'&&/^(img\/[\w.-]+|data:image\/)/.test(w.img)){const i=el('img');i.src=w.img;i.alt='';under.append(i)}
-  info.append(text(el('span','st '+(done(w)||w.post?'ready':w.st in RANK?w.st:'unknown')),done(w)?'โพสต์แล้ว':w.post||w.status));
+  info.append(text(el('span','st '+(done(w)?'posted':w.post?'ready':w.st in RANK?w.st:'unknown')),done(w)?postedLabel(w):w.post||w.status));
   if(w.post&&!done(w))info.append(' ',el('span','st '+(checked(w)?'checked':'wait'),checked(w)?'เช็กแล้ว':'ยังไม่ได้เช็ก'));
   info.append(text(el('span','has'),has(w)));
   under.append(info);b.append(under);a.append(b,tickRow(w));
@@ -340,6 +348,7 @@ function render(){
     if(g==='plan'){const t=w=>Date.parse(w.added)||9e15;rows.sort((a,b)=>t(b)-t(a))}
     /* พร้อมโพสต์ = รูปที่ใส่ข้อความแล้ว หรือคลิปที่ใส่ซับแล้ว (field post บอกว่ามีอะไร); ติ๊ก "โพสต์แล้ว" แล้วย้ายลงล่าง */
     if(g==='post'||g==='checked')rows.sort((a,b)=>when(b)-when(a));
+    if(g==='done'){const t=w=>Date.parse(ticks[w.id]?.posted)||0;rows.sort((a,b)=>t(b)-t(a))}
     const h=el('h2');h.append(text(el('span'),name+' '+rows.length));const grid=el('div','grid');rows.forEach(w=>grid.append(card(w)));list.append(h,grid);
   });
   if(!shown.length)list.append(el('p','empty',works.length?'ไม่มีงานที่ตรงกับตัวกรองนี้':'ยังไม่มีงานในรายการ'));
