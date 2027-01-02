@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https://*.google.com https://*.googleusercontent.com; frame-src https://drive.google.com; connect-src 'self' https://nsvsuzsfhznfiwhatluj.supabase.co; manifest-src 'self'; base-uri 'none'; form-action 'none'">
-<meta name="mv-build" content="df51534ccb">
+<meta name="mv-build" content="554e7ff0ac">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -111,7 +111,9 @@ article.open .row>.title::after{content:'\25B4'}
 .rhead .btn{font-weight:700;border-width:2px}
 .day{display:flex;width:100%;justify-content:space-between;align-items:center;gap:8px;min-height:40px;margin-top:4px;border:1.5px solid var(--ink);background:#ece6ee;padding:3px 8px;font-size:14px;font-weight:700;text-align:left}
 .day:focus-visible{outline:3px solid #f59f00;outline-offset:-3px}
-.recent .latest{margin-top:3px}
+.recent .latest,.seen .latest{margin-top:3px}
+.seen{min-width:0}
+.seen .none{padding:6px 2px 0;color:var(--soft);font-size:13px}
 .recent .none{padding:6px 2px 0;color:var(--soft);font-size:13px}
 .nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;display:flex;gap:4px;padding:5px 0;background:var(--bg);border-bottom:1.5px solid var(--line)}
 .nav .btn{flex:1;font-weight:700;font-size:15px;min-height:44px}
@@ -651,7 +653,7 @@ function stepper(a){
     b.onclick=()=>{
       const all=[...document.querySelectorAll('#list article')],next=all[all.indexOf(a)+n];
       if(!next){say('สุดรายการแล้ว');return}
-      open.delete(a.dataset.id);open.add(next.dataset.id);const id=next.dataset.id;regroup();
+      open.delete(a.dataset.id);open.add(next.dataset.id);const id=next.dataset.id;markOpened(id);regroup();
       [...document.querySelectorAll('#list article')].find(x=>x.dataset.id===id)?.scrollIntoView({block:'start'});
     };
     row.append(b);
@@ -693,7 +695,7 @@ function card(w){
     if(lack.length)right.append(el('p','miss','ยังขาด: '+lack.join(', ')));
     right.append(tickRow(w),detail(w));a.append(leftSide(w),right,stepper(a));
   };
-  b.onclick=()=>{remember();const on=!open.has(w.id);on?open.add(w.id):open.delete(w.id);set(on);if(on)a.scrollIntoView({block:'nearest'})};
+  b.onclick=()=>{remember();const on=!open.has(w.id);on?open.add(w.id):open.delete(w.id);set(on);if(on){markOpened(w.id);a.scrollIntoView({block:'nearest'})}};
   set(open.has(w.id));
   return a;
 }
@@ -722,8 +724,28 @@ const ago=ms=>{if(!ms)return '';const d=Math.round((Date.parse(dayKey(Date.now()
 let allLatest=false;
 const shut=new Set();
 const dayKey=ms=>new Date(ms+7*36e5).toISOString().slice(0,10);
+/* เปิดล่าสุด (2 ม.ค.): งานที่เธอเพิ่งกดเปิด จำไว้ในเครื่องนี้ ใหม่สุดอยู่บน */
+const readOpened=()=>{try{const a=JSON.parse(localStorage.getItem('mf-opened'));return Array.isArray(a)?a:[]}catch(e){return []}};
+function openedBox(){
+  const sec=el('section','seen'),head=el('div','rhead'),h=el('h2');h.append(text(el('span'),'เปิดล่าสุด'));head.append(h);sec.append(head);
+  const rows=readOpened().flatMap(([id,at])=>{const w=works.find(w=>w.id===id);return w?[{w,at}]:[]}).slice(0,5);
+  if(!rows.length){sec.append(el('p','none','ยังไม่มี งานที่กดเปิดจะขึ้นตรงนี้'));return sec}
+  const box=el('div','latest'),today=dayKey(Date.now());
+  rows.forEach(({w,at})=>{
+    const b=el('button');b.type='button';const type=typeOf(w);
+    b.append(el('span','time',stamp(at,dayKey(at)===today)));
+    if(type)b.append(el('span','tag t-'+type,TYPES[type]));
+    b.append(text(el('span'),w.title));b.onclick=()=>jumpTo(w);box.append(b);
+  });
+  sec.append(box);return sec;
+}
+function markOpened(id){
+  if(!works.some(w=>w.id===id))return;
+  try{localStorage.setItem('mf-opened',JSON.stringify([[id,Date.now()],...readOpened().filter(r=>r[0]!==id)].slice(0,20)))}catch(e){return}
+  document.querySelector('#list .seen')?.replaceWith(openedBox());
+}
 function jumpTo(w){
-  remember();if(!inChan(w))setChan('all');if(!match(w,filter))setFilter('all');open.add(w.id);render();
+  remember();markOpened(w.id);if(!inChan(w))setChan('all');if(!match(w,filter))setFilter('all');open.add(w.id);render();
   const a=[...document.querySelectorAll('#list article')].find(x=>x.dataset.id===w.id);if(a)a.scrollIntoView({block:'start'});
 }
 function toggleAll(){
@@ -862,6 +884,7 @@ const spaced=s=>String(s??'').replace(/\|/g,' ');
 const viewables=w=>links(w).filter(l=>driveRef(l.url)).map(l=>({id:w.id,title:plain(w.title),label:spaced(l.label),url:new URL(l.url).href}));
 function openView(a){
   const art=a.closest('article');
+  if(art)markOpened(art.dataset.id);
   vlist=art?[...document.querySelectorAll('#list article')].flatMap(x=>{const w=works.find(w=>w.id===x.dataset.id);return w?viewables(w):[]}):[];
   vi=vlist.findIndex(x=>x.id===art?.dataset.id&&x.url===a.href);
   if(vi<0){vlist=[{title:a.textContent.trim()||'ไฟล์ใน Drive',label:'',url:a.href}];vi=0}
@@ -909,7 +932,7 @@ function render(){
   if(picked.length){
     const h=el('h2');h.append(text(el('span'),'งานที่กดมา '+picked.length));
     const all=el('button','allbtn','ดูงานทั้งหมด');all.type='button';all.onclick=()=>{endJump();open.clear();render();window.scrollTo(0,0)};
-    if(jumpNew&&picked.length===1)open.add(picked[0].id);
+    if(jumpNew&&picked.length===1){open.add(picked[0].id);markOpened(picked[0].id)}
     const grid=el('div','grid');picked.forEach(w=>grid.append(card(w)));list.append(h,grid,all);
     jumps();
     if(jumpNew){jumpNew=false;h.scrollIntoView({block:'start'})}
@@ -917,7 +940,7 @@ function render(){
   }
   const known=['series','review','bem','kit'];
   const where=w=>done(w)?'done':w.post?(checked(w)?'checked':'post'):w.group==='plan'?'plan':filter==='all'&&!q&&(w.st==='wait'||w.st==='ready')?'now':(known.includes(w.group)?w.group:'kit');
-  if(!q){todayBar(list);latest(list)}
+  if(!q){todayBar(list);list.append(openedBox());latest(list)}
   GROUPS.forEach(([g,name])=>{
     const rows=shown.filter(w=>where(w)===g);
     if(!rows.length)return;
