@@ -320,9 +320,9 @@ function mood(who,say){const m=$('#mate');if(m){m.src=src(who);m.classList.remov
 function board(){if(R.i>=R.total)return end();
  screen(`${angHud()}<div class="stage"><div class="envs">${R.items.map((x,k)=>`<button class="env ${x.kind}${R.opened[k]?' used':''}" data-k="${k}" aria-label="${x.kind==='gold'?'golden':x.kind} envelope">${img('angpao')}${x.kind==='lion'?img('lion','mini'):''}</button>`).join('')}</div></div>
  ${mate('panda',R.i?`${R.total-R.i} envelope${R.total-R.i>1?'s':''} to go!`:'Pick any envelope. Gold gives double coins. The lion gives triple!')}`);
- $$('[data-k]').forEach(b=>b.onclick=()=>{const k=+b.dataset.k;if(R.opened[k])return;R.opened[k]=true;const x=R.items[k];
+ $$('[data-k]').forEach(b=>b.onclick=()=>{const k=+b.dataset.k;if(R.busy||R.opened[k])return;R.busy=true;R.opened[k]=true;const x=R.items[k];
   b.innerHTML=img('angpao_open');sfx.open();burst(...mid(b),'gold',26,'coin',6);if(x.kind==='lion'){sfx.drum()}later(()=>ask(x),520)})}
-function ask(x){const mult=x.kind==='lion'?3:x.kind==='gold'?2:1;let tries=0,over=false;const t0=Date.now();
+function ask(x){R.busy=false;const mult=x.kind==='lion'?3:x.kind==='gold'?2:1;let tries=0,over=false;const t0=Date.now();
  const st=$('.stage');st.innerHTML=`<div class="panel">${mult>1?`<span class="tag">${x.kind==='lion'?'Lion dance! Triple coins':'Golden envelope! Double coins'}</span>`:''}<div class="peek">${img(x.kind==='lion'?'lion':'angpao_open')}</div>
  <p class="q ${x.story?'story':''}">${x.q}</p><div class="fb" id="fb" aria-live="polite">Quick answers get a bonus.</div><div class="opts">${x.opts.map(o=>`<button data-v="${o}">${o}</button>`).join('')}</div></div>`;
  st.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{if(over||b.disabled)return;const v=+b.dataset.v,fb=$('#fb'),p=$('.panel');
@@ -338,7 +338,7 @@ function hint(x){if(x.story)return S.level===1?'Read the story again. Do you add
  if(x.gap!=='c')return {'+':'Take the number you know away from the total.','−':x.gap==='a'?'Add the two numbers.':'Take the last number away from the first number.','×':'Think: which number times the one you know makes the total?','÷':x.gap==='a'?'Multiply the two numbers.':'Divide the first number by the last number.'}[x.op];
  const {a,b,op}=x;if((op==='+'||op==='−')&&a<=20&&b<=20){const n=op==='+'?a+b:a;return `${op==='+'?'Count all the coins.':'Count the bright coins.'}<span class="dotsy">${Array.from({length:n},(_,i)=>`<img src="${src('coin')}" class="${op==='−'&&i>=a-b?'gone':''}" alt="">`).join('')}</span>`}
  return {'+':S.level===3?'Add the ones, then the tens, then the hundreds.':'Add the ones first, then the tens.','−':'Take away the ones first. Borrow if you need to.','×':`Count ${a} groups of ${b}.`,'÷':`What number times ${b} makes ${a}?`}[op]}
-function flyCoins(from){const e=$('#coins');sfx.coin();later(()=>{if(!e)return;e.textContent=R.coins;burst(...mid(e),'gold',20,'spark',4)},700)}
+function flyCoins(from){const e=$('#coins');sfx.coin();later(()=>{if(!e||!e.isConnected)return;e.textContent=R.coins;burst(...mid(e),'gold',20,'spark',4)},700)}
 
 /* ---------- 2 sky lanterns ---------- */
 function lantern(){if(R.i>=R.total)return end();
@@ -355,7 +355,7 @@ function lantern(){if(R.i>=R.total)return end();
  <div class="keys">${letters.map(c=>`<button data-c="${c}">${c}</button>`).join('')}</div></div></div>`);
  const desk=$('.desk'),fl=$('#fl');
  function done(ok,solved){over=true;$$('[data-c]').forEach(x=>x.disabled=true);R.i++;$('.meter i').style.width=100*R.i/R.total+'%';
-  sfx.rise();fl.style.bottom='56%';later(()=>{fl.style.height='18%';fl.style.left=(18+Math.random()*64)+'%';burst(...mid(fl),'fire',50)},500);
+  sfx.rise();fl.style.bottom='56%';later(()=>{if(!fl.isConnected)return;fl.style.height='18%';fl.style.left=(18+Math.random()*64)+'%';burst(...mid(fl),'fire',50)},500);
   if(ok){R.first++;sfx.ok()}else R.miss.push(word);score(ok);
   $('#fb').innerHTML=ok?`<span class="good">✓ ${word}! Your lantern flies high.</span>`:solved?`<span class="good">✓ You spelled “${word}”!</span>`:`<span class="bad">The word is “${word}”.</span>`;
   if(R.i>=R.total){fireworks(4);$$('.kept').forEach(k=>k.style.animationDuration='1.6s')}
