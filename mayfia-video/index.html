@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://nsvsuzsfhznfiwhatluj.supabase.co; manifest-src 'self'; base-uri 'none'; form-action 'none'">
-<meta name="mv-build" content="c135b43d44">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https://drive.google.com https://*.googleusercontent.com; frame-src https://drive.google.com; connect-src 'self' https://nsvsuzsfhznfiwhatluj.supabase.co; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="mv-build" content="947db27ef5">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -154,6 +154,45 @@ article:not(.open)>.ticks{display:none}
 .rd .m2::after{bottom:-1px;height:2px;border-top:1px solid #e07a0e}
 .rd sup{font-size:.7em;line-height:0}
 .rd .wg{display:inline-block;width:.35em}
+/* หน้าจอคอม (2 ม.ค.): เต็มจอ หมวดอยู่แถบซ้าย ดูรูปกับคลิปในหน้าเดิม; มือถือและไอแพดเหมือนเดิม ทุกกฎในนี้ขึ้นต้นด้วย .wide */
+.wide .wrap{max-width:none;padding-left:24px;padding-right:24px}
+.wide #desk{display:grid;grid-template-columns:272px minmax(0,1fr);gap:20px;align-items:start}
+.wide #login:not([hidden])~#desk{display:none}
+.wide #side{position:sticky;top:0;max-height:100vh;overflow-y:auto;overflow-x:hidden;display:flex;flex-direction:column;gap:6px;padding:8px 0 16px;min-width:0}
+.wide #side>*{flex:none}
+.wide #main{min-width:0;padding-top:2px}
+.wide #side .nav{position:static;border:0;padding:0}
+.sidehead{font-size:13px;font-weight:700;margin-top:10px}
+.sidehead span{background:#ffd8e4;padding:1px 8px;display:inline-block}
+.wide #side .chs,.wide #side .tiles{grid-template-columns:minmax(0,1fr);gap:3px;margin:0}
+.wide #side .ch{flex-direction:row;justify-content:space-between;gap:8px;min-height:44px;padding:4px 12px;font-size:15px;text-align:left}
+.wide #side .ch small{font-size:13px}
+.wide #side .tile{flex-direction:row-reverse;justify-content:space-between;gap:8px;min-height:38px;padding:3px 12px;font-size:14.5px;text-align:left}
+.wide #side .legend{margin-top:10px}
+#jumps{display:flex;flex-direction:column;gap:3px}
+#jumps button{min-height:36px;border:1.5px solid var(--line);background:#fff;text-align:left;padding:3px 12px;font-size:14px;line-height:1.35}
+.wide #main .latest{grid-template-columns:repeat(auto-fill,minmax(320px,1fr))}
+.wide #main h2{font-size:17px;margin:16px 0 6px;scroll-margin-top:8px}
+.wide #main .rhead h2{margin:8px 0 0}
+.wide .grid{grid-template-columns:repeat(auto-fill,minmax(264px,1fr));gap:10px}
+.wide .row{flex-grow:0}
+.wide .title{font-size:17px}
+.wide article{scroll-margin-top:8px}
+.media{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px;padding:0 6px 6px}
+article.open .media{grid-template-columns:repeat(auto-fill,minmax(170px,1fr))}
+.thumb{position:relative;display:flex;align-items:center;justify-content:center;aspect-ratio:3/4;min-width:0;background:#f3ecee;border:1px solid var(--line);color:var(--ink);text-decoration:none;font-size:13px;font-weight:700;text-align:center;line-height:1.3;overflow:hidden}
+.thumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block}
+.thumb span{position:absolute;left:0;bottom:0;max-width:100%;background:var(--ink);color:#fff;font-size:11px;font-weight:600;padding:0 5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.media .wideb{grid-column:1/-1;gap:6px;min-height:48px;font-weight:700}
+.view{position:fixed;inset:0;z-index:25;background:#1b121e;color:#fff;display:flex;flex-direction:column;gap:8px;padding:10px 14px}
+.view[hidden]{display:none}
+.vhead{display:flex;gap:8px;align-items:center;min-width:0}
+.vhead p{flex:1;min-width:0;font-size:15px;font-weight:700;line-height:1.35;overflow-wrap:anywhere}
+.vhead p small{display:block;font-size:12.5px;font-weight:500}
+.vbody{flex:1;min-height:0;display:flex;gap:8px}
+.vbody iframe{flex:1;min-width:0;height:100%;border:0;background:#fff}
+.vbody>.btn{align-self:center;min-height:96px;min-width:52px;font-size:30px}
+.vbody>.btn:disabled{visibility:hidden}
 [hidden]{display:none!important}
 .wrap{padding-top:calc(6px + env(safe-area-inset-top,0px));padding-bottom:calc(80px + env(safe-area-inset-bottom,0px))}
 #login{display:flex;flex-direction:column;gap:10px;max-width:380px;margin:18px auto;padding:16px;border:2px solid var(--ink);background:#fff}
@@ -199,6 +238,10 @@ article:not(.open)>.ticks{display:none}
   <div class="glabel" id="shead"></div>
   <pre id="stext"></pre>
   <div class="bar"><button type="button" class="btn copy" id="scopy">ก๊อปข้อความ</button><button type="button" class="btn" id="sclose">ปิด</button></div>
+</div>
+<div class="view" id="view" role="dialog" aria-modal="true" aria-label="ดูรูปหรือคลิป" hidden>
+  <div class="vhead"><p><span id="vtitle"></span><small id="vsub"></small></p><a class="btn" id="vout" data-out target="_blank" rel="noopener">เปิดในไดรฟ์</a><button type="button" class="btn" id="vclose">✕ ปิด</button></div>
+  <div class="vbody"><button type="button" class="btn" id="vprev" aria-label="ก่อนหน้า">‹</button><div id="vframe" style="flex:1;min-width:0;display:flex"></div><button type="button" class="btn" id="vnext" aria-label="ถัดไป">›</button></div>
 </div>
 <script type="module">
 const GROUPS=[['post','พร้อมโพสต์ ยังไม่ได้เช็ก'],['checked','เช็กแล้ว รอโพสต์'],['plan','แผนที่ต้องทำ'],['now','รอคุณ'],['series','การ์ตูน'],['review','คลิปรีวิว'],['bem','คลิป Bright EngMath'],['kit','รับงาน รูป และเครื่องมือ'],['done','โพสต์แล้ว']];
@@ -429,8 +472,8 @@ function card(w){
   if(w.post&&!done(w))info.append(' ',el('span','st '+(checked(w)?'checked':'wait'),checked(w)?'เช็กแล้ว':'ยังไม่ได้เช็ก'));
   if(chan==='all'||!inChan(w))info.append(' ',el('span','chn',chName(chOf(w))));
   info.append(text(el('span','has'),has(w)));
-  under.append(info);b.append(under);a.append(b,tickRow(w));
-  const set=on=>{a.classList.toggle('open',on);b.setAttribute('aria-expanded',String(on));a.querySelector('.more')?.remove();if(on)a.append(detail(w))};
+  under.append(info);b.append(under);a.append(b);const pics=media(w,open.has(w.id));if(pics)a.append(pics);a.append(tickRow(w));
+  const set=on=>{a.classList.toggle('open',on);b.setAttribute('aria-expanded',String(on));a.querySelector('.more')?.remove();if(on)a.append(detail(w));const old=a.querySelector('.media');if(old)old.replaceWith(media(w,on))};
   b.onclick=()=>{remember();const on=!open.has(w.id);on?open.add(w.id):open.delete(w.id);set(on);if(on)a.scrollIntoView({block:'nearest'})};
   set(open.has(w.id));
   return a;
@@ -545,6 +588,87 @@ function pins(hide){
     set();sec.append(head,body);box.append(sec);
   });
 }
+/* หน้าจอคอม (2 ม.ค.): จัดแถบซ้าย และดูไฟล์ Drive ในหน้าเดิม; EMBED เป็น true เฉพาะหน้าเว็บ เพราะหน้าใน claude.ai ฝังเว็บอื่นไม่ได้ */
+let EMBED=true;
+const mq=window.matchMedia?window.matchMedia('(min-width:1000px) and (pointer:fine)'):null;
+const wide=()=>!!mq?.matches;
+const FLOW=['.nav','#chs','#pins','#tiles','.bar','.legend','#count','#list'];
+function layout(){
+  const wrap=document.querySelector('.wrap'),nodes=FLOW.map(s=>document.querySelector(s));
+  const [nav,chs,pinbox,tilebox,bar,legend,count,list]=nodes;
+  document.documentElement.classList.toggle('wide',wide());
+  if(wide()&&!$('desk')){
+    const desk=el('div'),side=el('aside'),main=el('div'),jumpbox=el('div');desk.id='desk';side.id='side';main.id='main';jumpbox.id='jumps';
+    const head=t=>{const h=el('p','sidehead');h.append(el('span','',t));return h};
+    side.append(nav,head('ช่อง'),chs,head('สถานะ'),tilebox,head('หมวดในหน้านี้'),jumpbox,legend);
+    main.append(pinbox,bar,count,list);desk.append(side,main);wrap.append(desk);
+  }else if(!wide()&&$('desk')){
+    const desk=$('desk');wrap.append(...nodes);desk.remove();
+  }
+}
+function jumps(){
+  const box=$('jumps');if(!box)return;box.textContent='';
+  document.querySelectorAll('#list h2').forEach(h=>{const b=el('button','',h.textContent);b.type='button';b.onclick=()=>h.scrollIntoView({block:'start'});box.append(b)});
+}
+function driveRef(u){
+  let m=/^https:\/\/drive\.google\.com\/file\/d\/([\w-]+)/.exec(u);if(m)return {file:true,id:m[1]};
+  m=/^https:\/\/drive\.google\.com\/drive\/(?:u\/\d+\/)?folders\/([\w-]+)/.exec(u);return m?{file:false,id:m[1]}:null;
+}
+function thumb(l,ref){
+  const a=el('a','thumb'),i=el('img');a.href=l.url;a.title=spaced(l.label);
+  i.loading='lazy';i.alt=spaced(l.label);i.onerror=()=>{i.remove();a.prepend('กดดู')};i.src='https://drive.google.com/thumbnail?id='+ref.id+'&sz=w400';
+  a.append(i,el('span','',spaced(l.label)));return a;
+}
+/* รูปกับคลิปของการ์ด: ไฟล์โชว์เป็นรูปย่อ งานที่มีแต่โฟลเดอร์มีปุ่มเปิดโฟลเดอร์ในหน้า */
+function media(w,all){
+  if(!EMBED||!wide())return null;
+  const got=links(w).map(l=>({l,ref:driveRef(l.url)})).filter(x=>x.ref);
+  const files=got.filter(x=>x.ref.file&&!/แคปชั่น|ZIP|สำรอง/.test(x.l.label)),folder=got.find(x=>!x.ref.file);
+  if(!files.length&&!folder)return null;
+  const box=el('div','media'),show=all?files:files.slice(0,files.length>6?5:6);
+  show.forEach(x=>box.append(thumb(x.l,x.ref)));
+  if(files.length>show.length){const a=el('a','thumb','ดูอีก '+(files.length-show.length));a.href=files[show.length].l.url;box.append(a)}
+  if(!files.length){const a=el('a','btn wideb','▶ ดูรูปและคลิปในโฟลเดอร์');a.href=folder.l.url;box.append(a)}
+  return box;
+}
+/* ตัวดูในหน้า: ‹ › ไล่ต่อไปทุกการ์ดตามลำดับบนจอ ลูกศรซ้ายขวาและ Esc ใช้ได้ ปุ่มย้อนกลับของ Chrome ก็ปิดได้ */
+let vlist=[],vi=0;
+const spaced=s=>String(s??'').replace(/\|/g,' ');
+const viewables=w=>links(w).filter(l=>driveRef(l.url)).map(l=>({id:w.id,title:plain(w.title),label:spaced(l.label),url:new URL(l.url).href}));
+function openView(a){
+  const art=a.closest('article');
+  vlist=art?[...document.querySelectorAll('#list article')].flatMap(x=>{const w=works.find(w=>w.id===x.dataset.id);return w?viewables(w):[]}):[];
+  vi=vlist.findIndex(x=>x.id===art?.dataset.id&&x.url===a.href);
+  if(vi<0){vlist=[{title:a.textContent.trim()||'ดูในหน้า',label:'',url:a.href}];vi=0}
+  if($('view').hidden){try{history.pushState({mv:'view'},'')}catch(e){}}
+  $('view').hidden=false;document.body.style.overflow='hidden';showView();$('vclose').focus();
+}
+function showView(){
+  const it=vlist[vi],ref=driveRef(it.url),box=$('vframe');box.textContent='';
+  const f=el('iframe');f.title=it.title;f.allow='autoplay; fullscreen';f.allowFullscreen=true;
+  f.src=ref.file?'https://drive.google.com/file/d/'+ref.id+'/preview':'https://drive.google.com/embeddedfolderview?id='+ref.id+'#grid';
+  box.append(f);
+  $('vtitle').textContent=it.title;
+  $('vsub').textContent=[it.label,vlist.length>1?(vi+1)+'/'+vlist.length:'',ref.file?'':'ในโฟลเดอร์ ถ้ากดไฟล์จะเปิดแท็บใหม่'].filter(Boolean).join('  |  ');
+  $('vout').href=it.url;$('vprev').disabled=vi<=0;$('vnext').disabled=vi>=vlist.length-1;
+}
+function hideView(){$('view').hidden=true;$('vframe').textContent='';document.body.style.overflow=''}
+const closeView=()=>{if(history.state?.mv==='view')history.back();else hideView()};
+const step=n=>{const i=vi+n;if(i>=0&&i<vlist.length){vi=i;showView()}};
+$('vclose').onclick=closeView;$('vprev').onclick=()=>step(-1);$('vnext').onclick=()=>step(1);
+window.addEventListener('popstate',()=>{if(!$('view').hidden)hideView()});
+document.addEventListener('keydown',e=>{
+  if($('view').hidden)return;
+  if(e.key==='Escape')closeView();else if(e.key==='ArrowLeft')step(-1);else if(e.key==='ArrowRight')step(1);
+});
+document.addEventListener('click',e=>{
+  if(!EMBED||!wide()||e.button||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
+  const a=e.target.closest('a[href]');
+  if(!a||a.hasAttribute('data-out')||!driveRef(a.href))return;
+  e.preventDefault();openView(a);
+});
+mq?.addEventListener?.('change',()=>{if(!$('view').hidden)closeView();layout();render()});
+layout();
 function render(){
   channels();
   tiles();
@@ -562,6 +686,7 @@ function render(){
     const all=el('button','allbtn','ดูงานทั้งหมด');all.type='button';all.onclick=()=>{endJump();open.clear();render();window.scrollTo(0,0)};
     if(jumpNew&&picked.length===1)open.add(picked[0].id);
     const grid=el('div','grid');picked.forEach(w=>grid.append(card(w)));list.append(h,grid,all);
+    jumps();
     if(jumpNew){jumpNew=false;h.scrollIntoView({block:'start'})}
     return;
   }
@@ -579,6 +704,7 @@ function render(){
     const h=el('h2');h.append(text(el('span'),name+' '+rows.length));const grid=el('div','grid');rows.forEach(w=>grid.append(card(w)));list.append(h,grid);
   });
   if(!shown.length)list.append(el('p','empty',!works.length?'ยังไม่มีงานในรายการ':!q&&!works.some(inChan)?'ยังไม่มีงานในช่องนี้':'ไม่มีงานที่ตรงกับตัวกรองนี้'));
+  jumps();
 }
 let lastQ='';
 $('q').addEventListener('input',()=>{endJump();const q=$('q').value;if(q&&!lastQ)remember({...snap(),q:''});lastQ=q;render()});
