@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://nsvsuzsfhznfiwhatluj.supabase.co; manifest-src 'self'; base-uri 'none'; form-action 'none'">
-<meta name="mv-build" content="9727acb27f">
+<meta name="mv-build" content="25f8975a21">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -58,6 +58,15 @@ article.open{grid-column:1/-1;border:2px solid var(--ink)}
 .t-film,.title.t-film{background:#c2188b;color:#fff}
 .title .tag{display:table;background:#fff;color:#2b1a2e;margin-bottom:3px}
 .legend{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+/* การ์ดปักหมุดบนสุด (2 ม.ค.): อีบุ๊กรวมเล่ม แยกหมวด แตะแล้วเปิดเลย */
+.pin{border:2px solid var(--ink);background:#fff;margin-top:6px;min-width:0}
+.pinhead{display:flex;width:100%;justify-content:space-between;align-items:center;gap:8px;min-height:44px;border:0;background:var(--ink);color:#fff;font-size:16px;font-weight:700;padding:4px 10px;text-align:left}
+.cats{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));column-gap:8px;padding:0 8px 8px}
+.cat{min-width:0}
+.cat h3{font-size:13px;margin:8px 0 0}.cat h3 span{background:#ffd8e4;display:inline-block;padding:1px 8px}
+.book{display:flex;gap:4px;margin-top:4px;min-width:0}
+.book .btn:first-child{flex:1;min-width:0;justify-content:flex-start;font-weight:700;overflow-wrap:anywhere}
+.pin>div>.links{padding:0 8px 8px;margin:0}
 .latest{display:grid;gap:3px;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))}
 .latest button{display:flex;gap:7px;align-items:center;width:100%;min-width:0;min-height:40px;border:1px solid var(--line);background:#fff;text-align:left;padding:4px 7px;font-size:13.5px;font-weight:700;line-height:1.35}
 .latest .time{flex:none;min-width:46px;text-align:center;font-size:12px;background:#ffd8e4;padding:1px 4px}
@@ -167,6 +176,7 @@ article:not(.open)>.ticks{display:none}
   <p id="err" role="alert"></p>
 </form>
 <nav id="nav" class="nav" aria-label="ปุ่มนำทาง"><button type="button" class="btn" id="back">‹ กลับ</button><button type="button" class="btn" id="refresh">⟳ รีเฟรช</button></nav>
+<div id="pins"></div>
 <div class="tiles" id="tiles"></div>
 <div class="bar" id="bar">
   <input id="q" type="search" placeholder="ค้นชื่อ บท แคปชั่น" aria-label="ค้นหาจากชื่องาน บท หรือแคปชั่น">
@@ -483,10 +493,40 @@ function searchText(w){
   return s;
 }
 const found=(w,q)=>q.split(/\s+/).every(t=>searchText(w).includes(t));
+/* การ์ดที่มี pin และ shelf แสดงบนสุด; ลิงก์ในการ์ดที่ไม่อยู่ในชั้น (โฟลเดอร์รวม หรือเล่มใหม่) ต่อท้ายให้เอง */
+const https=u=>typeof u==='string'&&u.startsWith('https://');
+function out(url,label){const a=el('a','btn');a.href=url;a.target='_blank';a.rel='noopener';a.append(text(el('span'),label));return a}
+function pins(hide){
+  const box=$('pins');box.textContent='';
+  if(hide)return;
+  works.filter(w=>w.pin&&Array.isArray(w.shelf)).forEach(w=>{
+    const key='mf-pin-shut-'+w.id;let shutPin=false;try{shutPin=localStorage.getItem(key)==='1'}catch(e){}
+    const sec=el('section','pin'),head=el('button','pinhead'),mark=el('span');head.type='button';
+    head.append(text(el('span'),w.title),mark);
+    const body=el('div'),cats=el('div','cats'),used=new Set();
+    w.shelf.forEach(c=>{
+      const col=el('div','cat'),h=el('h3');h.append(text(el('span'),c.cat));col.append(h);
+      (Array.isArray(c.books)?c.books:[]).forEach(b=>{
+        if(!b||!https(b.url))return;
+        const row=el('div','book');row.append(out(b.url,b.t));
+        if(https(b.preview))row.append(out(b.preview,'Preview'));
+        [b.url,b.preview,b.folder].forEach(u=>u&&used.add(u));col.append(row);
+      });
+      cats.append(col);
+    });
+    body.append(cats);
+    const rest=links(w).filter(l=>!used.has(l.url));
+    if(rest.length){const r=el('div','links');rest.forEach(l=>r.append(out(l.url,l.label)));body.append(r)}
+    const set=()=>{body.hidden=shutPin;mark.textContent=shutPin?'กาง ▾':'พับ ▴';head.setAttribute('aria-expanded',String(!shutPin))};
+    head.onclick=()=>{shutPin=!shutPin;try{localStorage.setItem(key,shutPin?'1':'0')}catch(e){}set()};
+    set();sec.append(head,body);box.append(sec);
+  });
+}
 function render(){
   tiles();
   if(!loaded)return;
   const q=simple($('q').value.trim());
+  pins(!!q||!!jump);
   /* ตอนค้นหา ค้นจากทุกหมวด ไม่ว่าจะเลือกตัวกรองไหนอยู่ */
   const shown=works.filter(w=>q?found(w,q):match(w,filter))
     .sort((a,b)=>(RANK[a.st]??3)-(RANK[b.st]??3)||(a.order??999)-(b.order??999));
