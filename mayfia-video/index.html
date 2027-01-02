@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://nsvsuzsfhznfiwhatluj.supabase.co; manifest-src 'self'; base-uri 'none'; form-action 'none'">
-<meta name="mv-build" content="3a5d58f776">
+<meta name="mv-build" content="68b363e10e">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -73,6 +73,14 @@ article.open .row>.title::after{content:'\25B4'}
 .nodrive{display:inline-block;font-size:12px;font-weight:600;border:1.5px dashed #a8919c;padding:1px 8px;margin-top:6px}
 .btn:focus-visible,.tile:focus-visible,.row:focus-visible,input:focus-visible{outline:3px solid #f59f00;outline-offset:-3px}
 .empty{padding:16px 0;color:var(--soft)}
+.recent{min-width:0;scroll-margin-top:62px}
+.rhead{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:space-between;margin:8px 0 2px}
+.rhead h2{margin:0}
+.rhead .btn{font-weight:700;border-width:2px}
+.day{display:flex;width:100%;justify-content:space-between;align-items:center;gap:8px;min-height:40px;margin-top:4px;border:1.5px solid var(--ink);background:#ffd8e4;padding:3px 8px;font-size:14px;font-weight:700;text-align:left}
+.day:focus-visible{outline:3px solid #f59f00;outline-offset:-3px}
+.recent .latest{margin-top:3px}
+.recent .none{padding:6px 2px 0;color:var(--soft);font-size:13px}
 .nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;display:flex;gap:4px;padding:5px 0;background:var(--bg);border-bottom:1.5px solid var(--line)}
 .nav .btn{flex:1;font-weight:700;font-size:15px;min-height:44px}
 h1 button{font:inherit;color:inherit;background:none;border:0;padding:0;min-height:44px}
@@ -154,7 +162,7 @@ article:not(.open)>.ticks{display:none}
 <nav id="nav" class="nav" aria-label="ปุ่มนำทาง"><button type="button" class="btn" id="back">‹ กลับ</button><button type="button" class="btn" id="refresh">⟳ รีเฟรช</button></nav>
 <div class="tiles" id="tiles"></div>
 <div class="bar" id="bar">
-  <input id="q" type="search" placeholder="ค้นชื่องาน" aria-label="ค้นชื่องาน">
+  <input id="q" type="search" placeholder="ค้นชื่อ บท แคปชั่น" aria-label="ค้นหาจากชื่องาน บท หรือแคปชั่น">
   <a id="refs" target="_blank" rel="noopener" href="#" hidden>รูปตัวละคร</a>
 </div>
 <p class="status" id="count">กำลังโหลดรายการ</p>
@@ -187,7 +195,7 @@ window.addEventListener('hashchange',()=>{open.clear();readJump();render()});
 let SAVE_CHECK=new Set();
 let SAVE_NOTE='';
 const hist=[];
-const snap=()=>({filter,q:$('q').value,open:[...open],y:window.scrollY});
+const snap=()=>({filter,q:$('q').value,open:[...open],all:allLatest,y:window.scrollY});
 function remember(s){hist.push(s||snap());if(hist.length>50)hist.shift()}
 function setFilter(k){filter=k;try{localStorage.setItem('mf-filter',k)}catch(e){}}
 try{filter=localStorage.getItem('mf-filter')||'all'}catch(e){}
@@ -387,30 +395,76 @@ function tiles(){
 /* ทำล่าสุด: งานที่เพิ่งส่งอยู่บนสุดของหน้าแรก เรียงตาม field latest (เวลาส่งงานล่าสุด) หรือ added */
 const when=w=>Date.parse(w.latest||w.added)||0;
 const MONTHS=['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
-function stamp(ms){
-  const bkk=t=>new Date(t+7*36e5),d=bkk(ms),day=x=>x.toISOString().slice(0,10);
-  return day(d)===day(bkk(Date.now()))?d.toISOString().slice(11,16):d.getUTCDate()+' '+MONTHS[d.getUTCMonth()];
+function stamp(ms,clock){
+  const d=new Date(ms+7*36e5);
+  return clock?d.toISOString().slice(11,16):d.getUTCDate()+' '+MONTHS[d.getUTCMonth()];
+}
+/* ทำล่าสุด (2 ม.ค.): เปิดมาเห็นงานของวันนี้ "ดูทั้งหมด" เห็นทุกงานแยกวัน "พับขึ้น" กลับ และแต่ละวันกดพับได้ */
+let allLatest=false;
+const shut=new Set();
+const dayKey=ms=>new Date(ms+7*36e5).toISOString().slice(0,10);
+function jumpTo(w){
+  remember();if(!match(w,filter))setFilter('all');open.add(w.id);render();
+  const a=[...document.querySelectorAll('#list article')].find(x=>x.dataset.id===w.id);if(a)a.scrollIntoView({block:'start'});
+}
+function toggleAll(){
+  allLatest=!allLatest;shut.clear();regroup();
+  if(!allLatest)document.querySelector('.recent')?.scrollIntoView({block:'start'});
 }
 function latest(list){
-  const rows=works.filter(w=>when(w)).sort((a,b)=>when(b)-when(a)).slice(0,6);
+  const rows=works.slice().sort((a,b)=>when(b)-when(a));
   if(!rows.length)return;
-  const h=el('h2');h.append(text(el('span'),'ทำล่าสุด'));
-  const box=el('div','latest');
-  rows.forEach(w=>{
-    const b=el('button');b.type='button';
-    b.append(el('span','time',stamp(when(w))),text(el('span'),w.title));
-    b.onclick=()=>{remember();if(!match(w,filter))setFilter('all');open.add(w.id);render();const a=[...document.querySelectorAll('#list article')].find(x=>x.dataset.id===w.id);if(a)a.scrollIntoView({block:'start'})};
-    box.append(b);
+  const today=dayKey(Date.now()),yest=dayKey(Date.now()-864e5);
+  const days=[
+    ['today','วันนี้',rows.filter(w=>dayKey(when(w))>=today)],
+    ['yest','เมื่อวาน',rows.filter(w=>dayKey(when(w))===yest)],
+    ['old','ก่อนหน้านี้',rows.filter(w=>dayKey(when(w))<yest)]
+  ];
+  const sec=el('section','recent');
+  const head=el('div','rhead'),h=el('h2');h.append(text(el('span'),'ทำล่าสุด'));
+  const more=el('button','btn',allLatest?'พับขึ้น':'ดูทั้งหมด '+rows.length);more.type='button';
+  more.setAttribute('aria-expanded',String(allLatest));more.onclick=toggleAll;
+  head.append(h,more);sec.append(head);
+  const shownDays=allLatest?days.filter(d=>d[2].length):[days.find(d=>d[2].length)];
+  if(!days[0][2].length)sec.append(el('p','none','วันนี้ยังไม่มีงานใหม่'));
+  shownDays.forEach(([k,name,ws])=>{
+    const on=!shut.has(k),d=el('button','day');d.type='button';d.setAttribute('aria-expanded',String(on));
+    d.append(el('span','',name+' '+ws.length+' งาน'),el('span','',on?'พับ ▴':'กาง ▾'));
+    d.onclick=()=>{on?shut.add(k):shut.delete(k);regroup()};
+    sec.append(d);
+    if(!on)return;
+    const box=el('div','latest');
+    ws.forEach(w=>{
+      const b=el('button');b.type='button';
+      b.append(el('span','time',when(w)?stamp(when(w),k!=='old'):'เก่า'),text(el('span'),w.title));
+      b.onclick=()=>jumpTo(w);
+      box.append(b);
+    });
+    sec.append(box);
   });
-  list.append(h,box);
+  if(allLatest){const up=el('button','allbtn','พับขึ้น');up.type='button';up.onclick=toggleAll;sec.append(up)}
+  list.append(sec);
 }
+/* ค้นหา: ชื่อ ชนิด สถานะ โน้ต และคำในบทกับแคปชั่น พิมพ์หลายคำได้ ต้องเจอทุกคำ */
+const simple=s=>plain(s).toLowerCase().replace(/[\u2018\u2019]/g,"'");
+const hay=new WeakMap();
+function searchText(w){
+  let s=hay.get(w);
+  if(s==null){
+    const words=copies(w).filter(g=>/^(บท|แคปชั่น)/.test(plain(g.g))).flatMap(g=>g.items.map(it=>plainRd(it.t??'')));
+    s=simple([w.title,w.kind,w.status,w.post,w.note,...words].join(' '));hay.set(w,s);
+  }
+  return s;
+}
+const found=(w,q)=>q.split(/\s+/).every(t=>searchText(w).includes(t));
 function render(){
   tiles();
   if(!loaded)return;
-  const q=$('q').value.trim().toLowerCase();
-  const shown=works.filter(w=>match(w,filter)&&(!q||plain([w.title,w.kind,w.status,w.note].join(' ')).toLowerCase().includes(q)))
+  const q=simple($('q').value.trim());
+  /* ตอนค้นหา ค้นจากทุกหมวด ไม่ว่าจะเลือกตัวกรองไหนอยู่ */
+  const shown=works.filter(w=>q?found(w,q):match(w,filter))
     .sort((a,b)=>(RANK[a.st]??3)-(RANK[b.st]??3)||(a.order??999)-(b.order??999));
-  const count=$('count');count.textContent='แตะหัวการ์ดเพื่อกางหรือพับ';
+  const count=$('count');count.textContent=q?'เจอ '+shown.length+' งาน จากทุกหมวด':'แตะหัวการ์ดเพื่อกางหรือพับ';
   const list=$('list');list.textContent='';
   const picked=jump?jump.map(id=>works.find(w=>w.id===id)).filter(Boolean):[];
   if(picked.length){
@@ -452,15 +506,15 @@ function paint(){
 new ResizeObserver(paint).observe($('list'));
 let lastQ='';
 $('q').addEventListener('input',()=>{endJump();const q=$('q').value;if(q&&!lastQ)remember({...snap(),q:''});lastQ=q;render()});
-const atHome=()=>filter==='all'&&!$('q').value&&!open.size&&!jump;
-function reset(){endJump();release();setFilter('all');$('q').value=lastQ='';open.clear();render()}
+const atHome=()=>filter==='all'&&!$('q').value&&!open.size&&!jump&&!allLatest;
+function reset(){endJump();release();setFilter('all');$('q').value=lastQ='';open.clear();allLatest=false;shut.clear();render()}
 function home(){if(!atHome())remember();reset();window.scrollTo(0,0)}
 $('home').onclick=$('home2').onclick=home;
 $('back').onclick=()=>{
   if(endJump()){open.clear();render();window.scrollTo(0,0);return}
   const s=hist.pop();
   if(!s){if(!atHome())reset();window.scrollTo(0,0);return}
-  release();setFilter(s.filter);$('q').value=lastQ=s.q;open.clear();s.open.forEach(id=>open.add(id));render();window.scrollTo(0,s.y);
+  release();allLatest=!!s.all;setFilter(s.filter);$('q').value=lastQ=s.q;open.clear();s.open.forEach(id=>open.add(id));render();window.scrollTo(0,s.y);
 };
 render();
 let db=null;
