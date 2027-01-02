@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://nsvsuzsfhznfiwhatluj.supabase.co; manifest-src 'self'; base-uri 'none'; form-action 'none'">
-<meta name="mv-build" content="25f8975a21">
+<meta name="mv-build" content="859e844b87">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -29,6 +29,13 @@ h1{font-size:28px;line-height:1.25;font-weight:700;padding-bottom:3px}
 h1 b{color:#fff;background:var(--berry);padding:0 6px}
 header p{flex:1;font-size:12px;color:var(--soft);padding-bottom:6px;min-width:0}
 header img{height:54px;width:auto;display:block}
+/* แท็บช่อง TikTok (2 ม.ค.): การ์ดอยู่ช่องไหนดูจาก field ch ถ้าไม่มีคือช่องแรก */
+.chs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin-top:6px}
+@media(min-width:700px){.chs{grid-template-columns:repeat(5,minmax(0,1fr))}}
+.ch{min-height:46px;min-width:0;border:1.5px solid var(--ink);background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;font-size:13px;font-weight:700;line-height:1.3;padding:3px 2px;overflow-wrap:anywhere}
+.ch small{font-size:11px;font-weight:500}
+.ch[aria-pressed=true]{background:var(--ink);color:#fff}
+.chn{display:inline-block;font-size:11px;font-weight:700;padding:0 5px;margin-top:1px;border:1px solid var(--ink)}
 .tiles{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin-top:6px}
 @media(min-width:800px){.tiles{grid-template-columns:repeat(10,minmax(0,1fr))}}
 .tile{min-height:42px;border:1.5px solid var(--line);background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;font-size:11.5px;line-height:1.3;text-decoration:none;color:var(--ink);padding:2px}
@@ -176,6 +183,7 @@ article:not(.open)>.ticks{display:none}
   <p id="err" role="alert"></p>
 </form>
 <nav id="nav" class="nav" aria-label="ปุ่มนำทาง"><button type="button" class="btn" id="back">‹ กลับ</button><button type="button" class="btn" id="refresh">⟳ รีเฟรช</button></nav>
+<div class="chs" id="chs" role="group" aria-label="ช่อง TikTok"></div>
 <div id="pins"></div>
 <div class="tiles" id="tiles"></div>
 <div class="bar" id="bar">
@@ -195,6 +203,11 @@ article:not(.open)>.ticks{display:none}
 <script type="module">
 const GROUPS=[['post','พร้อมโพสต์ ยังไม่ได้เช็ก'],['checked','เช็กแล้ว รอโพสต์'],['plan','แผนที่ต้องทำ'],['now','รอคุณ'],['series','การ์ตูน'],['review','คลิปรีวิว'],['bem','คลิป Bright EngMath'],['kit','รับงาน รูป และเครื่องมือ'],['done','โพสต์แล้ว']];
 const FILTERS=[['all','ทั้งหมด'],['wait','รอคุณ'],['ready','พร้อมโพสต์'],['checked','เช็กแล้ว'],['posted','โพสต์แล้ว'],['prep','กำลังเตรียม'],['unknown','รอตรวจไฟล์'],['ref','ของประกอบ'],['nodrive','ไม่มี Drive']];
+const CHANNELS=[['all','ทุกช่อง'],['engmath','bright.engmath'],['myitry','mayy.i.try'],['mayvis','mayvisjby'],['ingame','mayaingame']];
+const chOf=w=>(CHANNELS.slice(1).find(c=>c[0]===w.ch||c[1]===w.ch)||CHANNELS[1])[0];
+const chName=k=>CHANNELS.find(c=>c[0]===k)[1];
+let chan='all';
+const inChan=w=>chan==='all'||chOf(w)===chan;
 const RANK={wait:0,ready:1,prep:2,unknown:3,ref:4};
 let PHOTOS='';
 const $=id=>document.getElementById(id);
@@ -213,11 +226,14 @@ window.addEventListener('hashchange',()=>{open.clear();readJump();render()});
 let SAVE_CHECK=new Set();
 let SAVE_NOTE='';
 const hist=[];
-const snap=()=>({filter,q:$('q').value,open:[...open],all:allLatest,y:window.scrollY});
+const snap=()=>({chan,filter,q:$('q').value,open:[...open],all:allLatest,y:window.scrollY});
 function remember(s){hist.push(s||snap());if(hist.length>50)hist.shift()}
 function setFilter(k){filter=k;try{localStorage.setItem('mf-filter',k)}catch(e){}}
 try{filter=localStorage.getItem('mf-filter')||'all'}catch(e){}
 if(!FILTERS.some(f=>f[0]===filter))filter='all';
+function setChan(k){chan=k;try{localStorage.setItem('mf-ch',k)}catch(e){}}
+try{chan=localStorage.getItem('mf-ch')||'all'}catch(e){}
+if(!CHANNELS.some(c=>c[0]===chan))chan='all';
 const el=(tag,cls,t)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(t!=null)e.textContent=t;return e};
 /* "|" marks a safe Thai line break; each piece stays whole */
 function text(node,str){
@@ -411,6 +427,7 @@ function card(w){
   if(typeof w.img==='string'&&/^(img\/[\w.-]+|data:image\/)/.test(w.img)){const i=el('img');i.src=w.img;i.alt='';under.append(i)}
   info.append(text(el('span','st '+(done(w)?'posted':w.post?'ready':w.st in RANK?w.st:'unknown')),done(w)?postedLabel(w):w.post||w.status));
   if(w.post&&!done(w))info.append(' ',el('span','st '+(checked(w)?'checked':'wait'),checked(w)?'เช็กแล้ว':'ยังไม่ได้เช็ก'));
+  if(chan==='all'||!inChan(w))info.append(' ',el('span','chn',chName(chOf(w))));
   info.append(text(el('span','has'),has(w)));
   under.append(info);b.append(under);a.append(b,tickRow(w));
   const set=on=>{a.classList.toggle('open',on);b.setAttribute('aria-expanded',String(on));a.querySelector('.more')?.remove();if(on)a.append(detail(w))};
@@ -418,10 +435,16 @@ function card(w){
   set(open.has(w.id));
   return a;
 }
+function channels(){
+  const box=$('chs');box.textContent='';
+  CHANNELS.forEach(([k,label])=>{const b=el('button','ch');b.type='button';b.setAttribute('aria-pressed',String(k===chan));
+    b.append(el('span','',label),el('small','',loaded?works.filter(w=>k==='all'||chOf(w)===k).length+' งาน':'-'));
+    b.onclick=()=>{if(k===chan&&!jump)return;remember();endJump();release();setChan(k);open.clear();render()};box.append(b)});
+}
 function tiles(){
   const box=$('tiles');box.textContent='';
   FILTERS.forEach(([k,label])=>{const b=el('button','tile');b.type='button';b.setAttribute('aria-pressed',String(k===filter));
-    b.append(el('b','',loaded?works.filter(w=>match(w,k)).length:'-'),el('span','',label));
+    b.append(el('b','',loaded?works.filter(w=>inChan(w)&&match(w,k)).length:'-'),el('span','',label));
     b.onclick=()=>{if(k===filter&&!hold.size&&!jump)return;remember();endJump();release();setFilter(k);render()};box.append(b)});
   const a=el('a','tile go');a.href=PHOTOS;a.target='_blank';a.rel='noopener';a.append(el('b','','เปิด'),el('span','','โฟลเดอร์คลิป'));box.append(a);
 }
@@ -437,7 +460,7 @@ let allLatest=false;
 const shut=new Set();
 const dayKey=ms=>new Date(ms+7*36e5).toISOString().slice(0,10);
 function jumpTo(w){
-  remember();if(!match(w,filter))setFilter('all');open.add(w.id);render();
+  remember();if(!inChan(w))setChan('all');if(!match(w,filter))setFilter('all');open.add(w.id);render();
   const a=[...document.querySelectorAll('#list article')].find(x=>x.dataset.id===w.id);if(a)a.scrollIntoView({block:'start'});
 }
 function toggleAll(){
@@ -445,7 +468,7 @@ function toggleAll(){
   if(!allLatest)document.querySelector('.recent')?.scrollIntoView({block:'start'});
 }
 function latest(list){
-  const rows=works.slice().sort((a,b)=>when(b)-when(a));
+  const rows=works.filter(inChan).sort((a,b)=>when(b)-when(a));
   if(!rows.length)return;
   const today=dayKey(Date.now()),yest=dayKey(Date.now()-864e5);
   const days=[
@@ -499,7 +522,7 @@ function out(url,label){const a=el('a','btn');a.href=url;a.target='_blank';a.rel
 function pins(hide){
   const box=$('pins');box.textContent='';
   if(hide)return;
-  works.filter(w=>w.pin&&Array.isArray(w.shelf)).forEach(w=>{
+  works.filter(w=>w.pin&&Array.isArray(w.shelf)&&inChan(w)).forEach(w=>{
     const key='mf-pin-shut-'+w.id;let shutPin=false;try{shutPin=localStorage.getItem(key)==='1'}catch(e){}
     const sec=el('section','pin'),head=el('button','pinhead'),mark=el('span');head.type='button';
     head.append(text(el('span'),w.title),mark);
@@ -523,14 +546,15 @@ function pins(hide){
   });
 }
 function render(){
+  channels();
   tiles();
   if(!loaded)return;
   const q=simple($('q').value.trim());
   pins(!!q||!!jump);
   /* ตอนค้นหา ค้นจากทุกหมวด ไม่ว่าจะเลือกตัวกรองไหนอยู่ */
-  const shown=works.filter(w=>q?found(w,q):match(w,filter))
+  const shown=works.filter(w=>q?found(w,q):inChan(w)&&match(w,filter))
     .sort((a,b)=>(RANK[a.st]??3)-(RANK[b.st]??3)||(a.order??999)-(b.order??999));
-  const count=$('count');count.textContent=q?'เจอ '+shown.length+' งาน จากทุกหมวด':'แตะหัวการ์ดเพื่อกางหรือพับ';
+  const count=$('count');count.textContent=q?'เจอ '+shown.length+' งาน จากทุกช่องทุกหมวด':'แตะหัวการ์ดเพื่อกางหรือพับ';
   const list=$('list');list.textContent='';
   const picked=jump?jump.map(id=>works.find(w=>w.id===id)).filter(Boolean):[];
   if(picked.length){
@@ -554,19 +578,19 @@ function render(){
     if(g==='done'){const t=w=>Date.parse(view(w.id)?.posted)||0;rows.sort((a,b)=>t(b)-t(a))}
     const h=el('h2');h.append(text(el('span'),name+' '+rows.length));const grid=el('div','grid');rows.forEach(w=>grid.append(card(w)));list.append(h,grid);
   });
-  if(!shown.length)list.append(el('p','empty',works.length?'ไม่มีงานที่ตรงกับตัวกรองนี้':'ยังไม่มีงานในรายการ'));
+  if(!shown.length)list.append(el('p','empty',!works.length?'ยังไม่มีงานในรายการ':!q&&!works.some(inChan)?'ยังไม่มีงานในช่องนี้':'ไม่มีงานที่ตรงกับตัวกรองนี้'));
 }
 let lastQ='';
 $('q').addEventListener('input',()=>{endJump();const q=$('q').value;if(q&&!lastQ)remember({...snap(),q:''});lastQ=q;render()});
-const atHome=()=>filter==='all'&&!$('q').value&&!open.size&&!jump&&!allLatest;
-function reset(){endJump();release();setFilter('all');$('q').value=lastQ='';open.clear();allLatest=false;shut.clear();render()}
+const atHome=()=>chan==='all'&&filter==='all'&&!$('q').value&&!open.size&&!jump&&!allLatest;
+function reset(){endJump();release();setChan('all');setFilter('all');$('q').value=lastQ='';open.clear();allLatest=false;shut.clear();render()}
 function home(){if(!atHome())remember();reset();window.scrollTo(0,0)}
 $('home').onclick=$('home2').onclick=home;
 $('back').onclick=()=>{
   if(endJump()){open.clear();render();window.scrollTo(0,0);return}
   const s=hist.pop();
   if(!s){if(!atHome())reset();window.scrollTo(0,0);return}
-  release();allLatest=!!s.all;setFilter(s.filter);$('q').value=lastQ=s.q;open.clear();s.open.forEach(id=>open.add(id));render();window.scrollTo(0,s.y);
+  release();allLatest=!!s.all;setChan(s.chan||'all');setFilter(s.filter);$('q').value=lastQ=s.q;open.clear();s.open.forEach(id=>open.add(id));render();window.scrollTo(0,s.y);
 };
 render();
 let db=null;
