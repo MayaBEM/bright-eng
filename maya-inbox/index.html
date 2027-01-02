@@ -152,6 +152,11 @@ body{overflow-x:clip;width:100%}
   .acts .btn{min-height:32px;padding:2px 8px;font-size:12.5px;border-radius:10px}
 }
 [hidden]{display:none!important}
+
+html.embed header h1{display:none}
+html.embed header{padding-top:8px}
+html.embed *{border-radius:0!important}
+html.embed [data-act=signout],html.embed [data-act=import]{display:none}
 </style></head><body>
 <div class="wrap">
 <header><h1>กล่องส่งงาน</h1><span id="stamp"></span></header>
@@ -476,7 +481,10 @@ document.addEventListener('click',e=>{
 
 /* sign-in and data: the database answers only the owner's account */
 const BASE='https://nsvsuzsfhznfiwhatluj.supabase.co', KEY='sb_publishable_mUtJglarrFi8WDxKJV-byw_ZpgCscwh';
-const STORE='inbox_session';
+/* ?embed=1 = the tab inside MayFiaVideo: same account, so it shares that page's sign-in */
+const EMBED=new URLSearchParams(location.search).has('embed');
+const STORE=EMBED?'mayfia_session':'inbox_session';
+if(EMBED)document.documentElement.classList.add('embed');
 let session=null;
 try{session=JSON.parse(localStorage.getItem(STORE))}catch(e){}
 const keep=s=>{session=s;try{s?localStorage.setItem(STORE,JSON.stringify(s)):localStorage.removeItem(STORE)}catch(e){}};
@@ -489,6 +497,8 @@ async function token(grant,body){
 }
 let renewing=null;
 function renew(){
+  /* the other tab may have renewed the shared sign-in already: never send an old token */
+  if(EMBED){try{const s=JSON.parse(localStorage.getItem(STORE));if(s){session=s;if(s.expires_at-Date.now()>60000)return Promise.resolve()}}catch(e){}}
   if(!renewing)renewing=token('refresh_token',{refresh_token:session.refresh_token})
     .catch(e=>{if(e.status===400||e.status===401||e.status===403){keep(null);showLogin()}throw e})
     .finally(()=>{renewing=null});
@@ -561,5 +571,17 @@ document.addEventListener('change',async e=>{
 
 session?start():showLogin();
 }
+
+/* a short two-note sound when she changes a status */
+let tone=null;
+function chime(up){
+  try{
+    tone=tone||new (window.AudioContext||window.webkitAudioContext)();tone.resume();
+    (up?[660,990]:[660,440]).forEach((f,i)=>{const o=tone.createOscillator(),g=tone.createGain(),t=tone.currentTime+i*0.09;
+      o.frequency.value=f;g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(0.12,t+0.01);g.gain.exponentialRampToValueAtTime(0.0001,t+0.16);
+      o.connect(g);g.connect(tone.destination);o.start(t);o.stop(t+0.18)});
+  }catch(e){}
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act=read],[data-act=unread],[data-act=undo]');if(b)chime(b.dataset.act==='read')},true);
 </script>
 </body></html>

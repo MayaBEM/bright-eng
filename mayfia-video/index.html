@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https://*.google.com https://*.googleusercontent.com; frame-src https://drive.google.com; connect-src 'self' https://nsvsuzsfhznfiwhatluj.supabase.co; manifest-src 'self'; base-uri 'none'; form-action 'none'">
-<meta name="mv-build" content="554e7ff0ac">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https://*.google.com https://*.googleusercontent.com; frame-src 'self' https://drive.google.com; connect-src 'self' https://nsvsuzsfhznfiwhatluj.supabase.co; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="mv-build" content="5f2420f817">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1097,7 +1097,7 @@ async function load(){
     return w;
   });
 }
-const APP=['nav','tiles','bar','count','list','home2'];
+const APP=['nav','tiles','bar','count','list','home2','apptabs'];
 const menu=on=>{$('menu').hidden=!on;$('home2').setAttribute('aria-expanded',String(on))};
 function showApp(on){APP.forEach(i=>$(i).hidden=!on);menu(false);$('login').hidden=on}
 /* the profile picture opens the menu with log out; a tap elsewhere or Escape closes it */
@@ -1110,7 +1110,7 @@ function showLogin(message){
   $('list').textContent='';$('tiles').textContent='';$('duo').hidden=true;$('duo').removeAttribute('src');
   $('sheet').hidden=true;$('toast').hidden=true;$('stext').textContent='';
   $('count').textContent='กำลังโหลดรายการ';
-  showApp(false);$('err').textContent=message||'';
+  showApp(false);closeInbox(true);$('err').textContent=message||'';
   const b=$('login').querySelector('button');b.disabled=false;b.textContent='เข้าสู่ระบบ';
 }
 async function start(){
@@ -1180,7 +1180,39 @@ async function newPage(){
 const reloadList=$('refresh').onclick;
 $('refresh').onclick=async()=>{if(await newPage())return;await reloadList()};
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')newPage()});
+/* กล่องส่งงาน (2 ม.ค. เมย่าสั่งรวมเป็นหน้าเดียว): แท็บในหน้านี้ เปิดหน้ากล่องส่งงานเดิม ข้อมูลและการเข้าสู่ระบบชุดเดียวกัน */
+const tabCss=document.createElement('style');
+tabCss.textContent=`header{flex-wrap:wrap}
+.apptabs{display:grid;grid-template-columns:1fr 1fr;flex:0 0 100%;order:9;margin:4px 0 8px}
+.apptabs button{min-height:44px;padding:4px 6px;border:1px solid #221e23;border-radius:0;background:#fff;color:#221e23;font:700 14px/1.4 inherit;font-family:inherit;cursor:pointer}
+.apptabs button[aria-pressed=true]{background:#221e23;color:#fff}
+#inbox{position:fixed;inset:0;z-index:30;display:flex;flex-direction:column;background:#fff;padding-top:env(safe-area-inset-top,0px)}
+#inbox .apptabs{flex:none;order:0;width:100%;max-width:520px;margin:0 auto;padding:8px 12px}
+#inbox .frame{flex:1;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch}
+#inbox iframe{display:block;width:100%;height:100%;border:0}`;
+document.head.append(tabCss);
+function tabRow(on){
+  const row=document.createElement('div');row.className='apptabs';row.setAttribute('role','group');row.setAttribute('aria-label','หน้า');
+  [['videos','งานวิดีโอ'],['inbox','กล่องส่งงาน']].forEach(([k,label])=>{const b=document.createElement('button');b.type='button';b.textContent=label;b.setAttribute('aria-pressed',String(k===on));
+    b.onclick=()=>{if(k===on)return;k==='inbox'?openInbox():leaveInbox()};row.append(b)});
+  return row;
+}
+const mainTabs=tabRow('videos');mainTabs.id='apptabs';document.querySelector('header').append(mainTabs);
+const inboxBox=document.createElement('div');inboxBox.id='inbox';inboxBox.hidden=true;
+const inboxFrame=document.createElement('div');inboxFrame.className='frame';
+inboxBox.append(tabRow('inbox'),inboxFrame);document.body.append(inboxBox);
+['touchstart','touchend'].forEach(n=>inboxBox.addEventListener(n,e=>e.stopPropagation(),{passive:true}));
+function showInbox(){
+  if(!session)return;
+  if(!inboxFrame.firstChild){const f=document.createElement('iframe');f.src='../maya-inbox/?embed=1';f.title='กล่องส่งงาน';inboxFrame.append(f)}
+  inboxBox.hidden=false;document.body.style.overflow='hidden';
+}
+function closeInbox(drop){inboxBox.hidden=true;document.body.style.overflow='';if(drop)inboxFrame.textContent=''}
+function openInbox(){try{history.pushState({mv:'inbox'},'')}catch(e){}showInbox()}
+function leaveInbox(){if(history.state?.mv==='inbox')history.back();else{if(location.hash==='#inbox')history.replaceState(null,'',location.pathname+location.search);closeInbox()}}
+window.addEventListener('popstate',()=>history.state?.mv==='inbox'?showInbox():closeInbox());
 session?start():showLogin();
+if(location.hash==='#inbox')showInbox();
 </script>
 </body>
 </html>
