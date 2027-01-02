@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https://*.google.com https://*.googleusercontent.com; frame-src https://drive.google.com; connect-src 'self' https://nsvsuzsfhznfiwhatluj.supabase.co; manifest-src 'self'; base-uri 'none'; form-action 'none'">
-<meta name="mv-build" content="72828ea8e8">
+<meta name="mv-build" content="72deee80f4">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -30,24 +30,26 @@ h1 b{color:#fff;background:var(--berry);padding:0 6px}
 header p{flex:1;font-size:12px;color:var(--soft);padding-bottom:6px;min-width:0}
 header img{height:54px;width:auto;display:block}
 /* แท็บช่อง TikTok (2 ม.ค.): การ์ดอยู่ช่องไหนดูจาก field ch ถ้าไม่มีคือช่องแรก */
-.chs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin-top:6px}
+.chs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-top:8px;padding:0 3px}
 @media(min-width:700px){.chs{grid-template-columns:repeat(5,minmax(0,1fr))}}
-.ch{min-height:46px;min-width:0;border:1.5px solid var(--ink);background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;font-size:13px;font-weight:700;line-height:1.3;padding:3px 2px;overflow-wrap:anywhere}
+.ch{min-height:46px;min-width:0;border:1.5px solid var(--ink);background:var(--c);color:var(--ct);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;font-size:13px;font-weight:700;line-height:1.3;padding:3px 2px;overflow-wrap:anywhere}
 .ch small{font-size:11px;font-weight:500}
-.ch[aria-pressed=true]{background:var(--ink);color:#fff}
-.chn{display:inline-block;font-size:11px;font-weight:700;padding:0 5px;margin-top:1px;border:1px solid var(--ink)}
-.tiles{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin-top:6px}
+.ch[aria-pressed=true]{border:3px solid #fff;outline:3px solid var(--ink)}
+.ch[aria-pressed=true]>span::before,.tile[aria-pressed=true]>span::before{content:'\2713  '}
+.chn{display:inline-block;font-size:11px;font-weight:700;padding:0 5px;margin-top:1px;border:1px solid var(--ink);background:var(--c);color:var(--ct)}
+.tiles{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px;margin-top:8px;padding:0 3px}
 @media(min-width:800px){.tiles{grid-template-columns:repeat(10,minmax(0,1fr))}}
 .tile{min-height:42px;border:1.5px solid var(--line);background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;font-size:11.5px;line-height:1.3;text-decoration:none;color:var(--ink);padding:2px}
 .tile b{font-size:16px;line-height:1.2}
-.tile[aria-pressed=true]{background:var(--berry);border-color:var(--berry);color:#fff}
-.tile.go{background:var(--ink);border-color:var(--ink);color:#fff}
+.tile[data-f]{background:var(--s,#fff);color:var(--st,var(--ink));border-color:var(--s,var(--line))}
+.tile[aria-pressed=true],.tile[data-f][aria-pressed=true]{border:3px solid #fff;outline:3px solid var(--ink)}
+.tile.go{background:var(--c);border-color:var(--ink);color:var(--ct)}
 .bar{display:flex;gap:4px;margin-top:4px}
 input{flex:1;min-width:0;height:38px;padding:4px 10px;border:1.5px solid var(--line);background:#fff;font-size:16px}
 .bar a{display:flex;align-items:center;padding:0 10px;border:1.5px solid var(--ink);background:#fff;font-size:13px;color:var(--ink);text-decoration:none;white-space:nowrap}
 .status{font-size:13px;color:var(--soft);margin-top:6px}
 h2{font-size:14px;margin:8px 0 4px}
-h2>span{background:#ffd8e4;padding:1px 8px;display:inline-block}
+h2>span{background:var(--s,#ece6ee);color:var(--st,inherit);padding:1px 8px;display:inline-block}
 .grid{display:grid;gap:5px;grid-template-columns:repeat(auto-fill,minmax(min(100%,172px),1fr));grid-auto-flow:row dense}
 article{background:#fff;border:1px solid var(--line);min-width:0;display:flex;flex-direction:column}
 article.open{grid-column:1/-1;border:2px solid var(--ink)}
@@ -57,14 +59,21 @@ article.open{grid-column:1/-1;border:2px solid var(--ink)}
 .info{min-width:0;flex:1;display:block}
 .title{display:block;width:100%;font-size:16px;font-weight:700;line-height:1.45;padding:5px 7px;background:#6b5870;color:#fff;overflow-wrap:anywhere}
 .title .nw{white-space:normal}
-/* สีตามประเภทงาน (2 ม.ค.): รูปเดี่ยว=เหลือง รูปซีรีส์=เขียวเข้ม รูปไปทำวิดีโอ=น้ำเงิน คลิปถ่ายจริง=ชมพูบานเย็น มีคำกำกับทุกการ์ด */
-.tag{display:inline-block;flex:none;font-size:12px;font-weight:700;line-height:1.5;padding:0 6px;white-space:nowrap}
-.t-single,.title.t-single{background:#ffd43b;color:#2b1a2e}
-.t-series,.title.t-series{background:#1b5e20;color:#fff}
-.t-video,.title.t-video{background:#1864ab;color:#fff}
-.t-film,.title.t-film{background:#c2188b;color:#fff}
-.title .tag{display:table;background:#fff;color:#2b1a2e;margin-bottom:3px}
-.legend{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+/* สี (2 ม.ค. รอบสุดท้าย): สีบอกช่อง (--c) และสถานะ (--s) ส่วนป้ายประเภทเป็นขาวดำ */
+[data-ch=all]{--c:#fff;--ct:#2b1a2e}
+[data-ch=engmath]{--c:#ff8a1f;--ct:#1b121e}
+[data-ch=myitry]{--c:#111111;--ct:#fff}
+[data-ch=mayvis]{--c:#b8002e;--ct:#fff}
+[data-ch=ingame]{--c:#74c0fc;--ct:#1b121e}
+[data-f=wait],[data-g=now]{--s:#ffd43b;--st:#1b121e}
+[data-f=ready],[data-g=post]{--s:#237a37;--st:#fff}
+[data-f=checked],[data-g=checked]{--s:#faa2c1;--st:#1b121e}
+[data-f=posted],[data-g=done]{--s:#c1c6cc;--st:#1b121e}
+[data-f=prep],[data-f=unknown]{--s:#6741d9;--st:#fff}
+.tag{display:inline-block;flex:none;font-size:12px;font-weight:700;line-height:1.5;padding:0 6px;white-space:nowrap;background:#fff;color:#1b121e;border:1px solid #1b121e}
+article .title{background:var(--c,#fff);color:var(--ct,#2b1a2e)}
+.title .tag{display:table;margin-bottom:3px}
+.legend{display:none}
 /* การ์ดปักหมุดบนสุด (2 ม.ค.): อีบุ๊กรวมเล่ม แยกหมวด แตะแล้วเปิดเลย */
 .pin{border:2px solid var(--ink);background:#fff;margin-top:6px;min-width:0}
 .pinhead{display:flex;width:100%;justify-content:space-between;align-items:center;gap:8px;min-height:44px;border:0;background:var(--ink);color:#fff;font-size:16px;font-weight:700;padding:4px 10px;text-align:left}
@@ -76,9 +85,9 @@ article.open{grid-column:1/-1;border:2px solid var(--ink)}
 .pin>div>.links{padding:0 8px 8px;margin:0}
 .latest{display:grid;gap:3px;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))}
 .latest button{display:flex;gap:7px;align-items:center;width:100%;min-width:0;min-height:40px;border:1px solid var(--line);background:#fff;text-align:left;padding:4px 7px;font-size:13.5px;font-weight:700;line-height:1.35}
-.latest .time{flex:none;min-width:46px;text-align:center;font-size:12px;background:#ffd8e4;padding:1px 4px}
+.latest .time{flex:none;min-width:46px;text-align:center;font-size:12px;background:#ece6ee;padding:1px 4px}
 .st{display:inline-block;font-size:11px;font-weight:600;padding:0 5px;margin-top:1px}
-.st.checked{background:#2b8a3e;color:#fff}.st.posted{background:#2b1a2e;color:#fff}.st.wait{background:#ffd43b}.st.ready{background:#b2f2bb}.st.prep{background:#ffd8e4}.st.unknown{background:#e9e4ea}.st.ref{background:#d0ebff}
+.st.checked{background:#faa2c1;color:#1b121e}.st.posted{background:#c1c6cc;color:#1b121e}.st.wait{background:#ffd43b;color:#1b121e}.st.ready{background:#237a37;color:#fff}.st.prep,.st.unknown{background:#6741d9;color:#fff}.st.ref,.st.nochk{background:#fff;border:1px solid var(--ink)}.st.nochk{border-style:dashed}
 .has{display:block;font-size:11px;color:var(--soft);margin-top:1px}
 .more{flex:none;min-width:0;padding:6px 8px 10px;border-top:1px solid var(--line);overflow-wrap:break-word}
 article.open .row{flex-grow:0}
@@ -100,7 +109,7 @@ article.open .row>.title::after{content:'\25B4'}
 .rhead{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:space-between;margin:8px 0 2px}
 .rhead h2{margin:0}
 .rhead .btn{font-weight:700;border-width:2px}
-.day{display:flex;width:100%;justify-content:space-between;align-items:center;gap:8px;min-height:40px;margin-top:4px;border:1.5px solid var(--ink);background:#ffd8e4;padding:3px 8px;font-size:14px;font-weight:700;text-align:left}
+.day{display:flex;width:100%;justify-content:space-between;align-items:center;gap:8px;min-height:40px;margin-top:4px;border:1.5px solid var(--ink);background:#ece6ee;padding:3px 8px;font-size:14px;font-weight:700;text-align:left}
 .day:focus-visible{outline:3px solid #f59f00;outline-offset:-3px}
 .recent .latest{margin-top:3px}
 .recent .none{padding:6px 2px 0;color:var(--soft);font-size:13px}
@@ -158,32 +167,36 @@ article:not(.open)>.ticks{display:none}
 .wide .wrap{max-width:none;padding-left:24px;padding-right:24px}
 .wide #desk{display:grid;grid-template-columns:272px minmax(0,1fr);gap:20px;align-items:start}
 .wide #login:not([hidden])~#desk{display:none}
-.wide #side{position:sticky;top:0;max-height:100vh;overflow-y:auto;overflow-x:hidden;display:flex;flex-direction:column;gap:6px;padding:8px 0 16px;min-width:0}
+.wide #side{position:sticky;top:0;max-height:100vh;overflow-y:auto;overflow-x:hidden;display:flex;flex-direction:column;gap:6px;padding:8px 4px 16px 2px;min-width:0}
 .wide #side>*{flex:none}
 .wide #main{min-width:0;padding-top:2px}
 .wide #side .nav{position:static;border:0;padding:0}
 .sidehead{font-size:13px;font-weight:700;margin-top:10px}
-.sidehead span{background:#ffd8e4;padding:1px 8px;display:inline-block}
-.wide #side .chs,.wide #side .tiles{grid-template-columns:minmax(0,1fr);gap:3px;margin:0}
+.sidehead span{background:#ece6ee;padding:1px 8px;display:inline-block}
+.wide #side .chs,.wide #side .tiles{grid-template-columns:minmax(0,1fr);gap:6px;margin:0;padding:0 3px}
 .wide #side .ch{flex-direction:row;justify-content:space-between;gap:8px;min-height:44px;padding:4px 12px;font-size:15px;text-align:left}
 .wide #side .ch small{font-size:13px}
 .wide #side .tile{flex-direction:row-reverse;justify-content:space-between;gap:8px;min-height:38px;padding:3px 12px;font-size:14.5px;text-align:left}
-.wide #side .legend{margin-top:10px}
 #jumps{display:flex;flex-direction:column;gap:3px}
-#jumps button{min-height:36px;border:1.5px solid var(--line);background:#fff;text-align:left;padding:3px 12px;font-size:14px;line-height:1.35}
+#jumps button{min-height:36px;border:1.5px solid var(--s,var(--line));background:var(--s,#fff);color:var(--st,var(--ink));text-align:left;padding:3px 12px;font-size:14px;line-height:1.35}
 .wide #main .latest{grid-template-columns:repeat(auto-fill,minmax(320px,1fr))}
 .wide #main h2{font-size:17px;margin:16px 0 6px;scroll-margin-top:8px}
 .wide #main .rhead h2{margin:8px 0 0}
-.wide .grid{grid-template-columns:repeat(auto-fill,minmax(264px,1fr));gap:10px}
+.wide .grid{grid-template-columns:repeat(auto-fill,minmax(184px,1fr));gap:8px}
 .wide .row{flex-grow:0}
-.wide .title{font-size:17px}
+.wide .title{font-size:14.5px;padding:4px 6px}
+.wide .row>.title{padding-right:22px}
+.wide .under{padding:5px 5px 4px}
+.wide article:not(.open) .has{display:none}
+.wide article:not(.open) .tag{font-size:11px}
 .wide article{scroll-margin-top:8px}
 .media{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px;padding:0 6px 6px}
 article.open .media{grid-template-columns:repeat(auto-fill,minmax(170px,1fr))}
 .thumb{position:relative;display:flex;align-items:center;justify-content:center;aspect-ratio:3/4;min-width:0;background:#f3ecee;border:1px solid var(--line);color:var(--ink);text-decoration:none;font-size:13px;font-weight:700;text-align:center;line-height:1.3;overflow:hidden}
 .thumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block}
 .thumb span{position:absolute;left:0;bottom:0;max-width:100%;background:var(--ink);color:#fff;font-size:11px;font-weight:600;padding:0 5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.media .wideb{grid-column:1/-1;gap:6px;min-height:48px;font-weight:700}
+.media .wideb{grid-column:1/-1;min-height:34px;font-size:12.5px;font-weight:700;background:var(--c);color:var(--ct);overflow-wrap:anywhere;text-align:center}
+.media .thumb{font-size:11px}
 .view{position:fixed;inset:0;z-index:25;background:#1b121e;color:#fff;display:flex;flex-direction:column;gap:8px;padding:10px 14px}
 .view[hidden]{display:none}
 .vhead{display:flex;gap:8px;align-items:center;min-width:0}
@@ -463,13 +476,13 @@ function tickRow(w){
 function regroup(){const y=window.scrollY;render();window.scrollTo(0,y)}
 function release(){hold.clear()}
 function card(w){
-  const a=el('article'),b=el('button','row'),under=el('span','under'),info=el('span','info');b.type='button';a.dataset.id=w.id;
+  const a=el('article'),b=el('button','row'),under=el('span','under'),info=el('span','info');b.type='button';a.dataset.id=w.id;a.dataset.ch=chOf(w);
   const type=typeOf(w),head=el('span','title'+(type?' t-'+type:''));
   if(type)head.append(el('span','tag',TYPES[type]));
   b.append(text(head,w.title));
   if(typeof w.img==='string'&&/^(img\/[\w.-]+|data:image\/)/.test(w.img)){const i=el('img');i.src=w.img;i.alt='';under.append(i)}
   info.append(text(el('span','st '+(done(w)?'posted':w.post?'ready':w.st in RANK?w.st:'unknown')),done(w)?postedLabel(w):w.post||w.status));
-  if(w.post&&!done(w))info.append(' ',el('span','st '+(checked(w)?'checked':'wait'),checked(w)?'เช็กแล้ว':'ยังไม่ได้เช็ก'));
+  if(w.post&&!done(w))info.append(' ',el('span','st '+(checked(w)?'checked':'nochk'),checked(w)?'เช็กแล้ว':'ยังไม่ได้เช็ก'));
   if(chan==='all'||!inChan(w))info.append(' ',el('span','chn',chName(chOf(w))));
   info.append(text(el('span','has'),has(w)));
   under.append(info);b.append(under);a.append(b);const pics=media(w,open.has(w.id));if(pics)a.append(pics);a.append(tickRow(w));
@@ -480,16 +493,16 @@ function card(w){
 }
 function channels(){
   const box=$('chs');box.textContent='';
-  CHANNELS.forEach(([k,label])=>{const b=el('button','ch');b.type='button';b.setAttribute('aria-pressed',String(k===chan));
+  CHANNELS.forEach(([k,label])=>{const b=el('button','ch');b.type='button';b.dataset.ch=k;b.setAttribute('aria-pressed',String(k===chan));
     b.append(el('span','',label),el('small','',loaded?works.filter(w=>k==='all'||chOf(w)===k).length+' งาน':'-'));
     b.onclick=()=>{if(k===chan&&!jump)return;remember();endJump();release();setChan(k);open.clear();render()};box.append(b)});
 }
 function tiles(){
   const box=$('tiles');box.textContent='';
-  FILTERS.forEach(([k,label])=>{const b=el('button','tile');b.type='button';b.setAttribute('aria-pressed',String(k===filter));
+  FILTERS.forEach(([k,label])=>{const b=el('button','tile');b.type='button';b.dataset.f=k;b.setAttribute('aria-pressed',String(k===filter));
     b.append(el('b','',loaded?works.filter(w=>inChan(w)&&match(w,k)).length:'-'),el('span','',label));
     b.onclick=()=>{if(k===filter&&!hold.size&&!jump)return;remember();endJump();release();setFilter(k);render()};box.append(b)});
-  const a=el('a','tile go');a.href=PHOTOS;a.target='_blank';a.rel='noopener';a.append(el('b','','เปิด'),el('span','','โฟลเดอร์คลิป'));box.append(a);
+  const a=el('a','tile go');a.dataset.ch=chan;a.href=PHOTOS;a.target='_blank';a.rel='noopener';a.append(el('b','','เปิด'),el('span','','โฟลเดอร์คลิป'));box.append(a);
 }
 /* ทำล่าสุด: งานที่เพิ่งส่งอยู่บนสุดของหน้าแรก เรียงตาม field latest (เวลาส่งงานล่าสุด) หรือ added */
 const when=w=>Date.parse(w.latest||w.added)||0;
@@ -608,15 +621,15 @@ function layout(){
 }
 function jumps(){
   const box=$('jumps');if(!box)return;box.textContent='';
-  document.querySelectorAll('#list h2').forEach(h=>{const b=el('button','',h.textContent);b.type='button';b.onclick=()=>h.scrollIntoView({block:'start'});box.append(b)});
+  document.querySelectorAll('#list h2').forEach(h=>{const b=el('button','',h.textContent);b.type='button';if(h.dataset.g)b.dataset.g=h.dataset.g;b.onclick=()=>h.scrollIntoView({block:'start'});box.append(b)});
 }
 function driveRef(u){
   let m=/^https:\/\/drive\.google\.com\/file\/d\/([\w-]+)/.exec(u);if(m)return {file:true,id:m[1]};
   m=/^https:\/\/drive\.google\.com\/drive\/(?:u\/\d+\/)?folders\/([\w-]+)/.exec(u);return m?{file:false,id:m[1]}:null;
 }
-function thumb(l,ref){
+function thumb(w,l,ref){
   const a=el('a','thumb'),i=el('img');a.href=l.url;a.title=spaced(l.label);
-  i.loading='lazy';i.alt=spaced(l.label);i.onerror=()=>{i.remove();a.prepend('กดดู')};i.src='https://drive.google.com/thumbnail?id='+ref.id+'&sz=w400';
+  i.loading='lazy';i.alt=spaced(l.label);i.onerror=()=>{i.remove();a.prepend(plain(w.title))};i.src='https://drive.google.com/thumbnail?id='+ref.id+'&sz=w400';
   a.append(i,el('span','',spaced(l.label)));return a;
 }
 /* รูปกับคลิปของการ์ด: ไฟล์โชว์เป็นรูปย่อ งานที่มีแต่โฟลเดอร์มีปุ่มเปิดโฟลเดอร์ในหน้า */
@@ -625,10 +638,10 @@ function media(w,all){
   const got=links(w).map(l=>({l,ref:driveRef(l.url)})).filter(x=>x.ref);
   const files=got.filter(x=>x.ref.file&&!/แคปชั่น|ZIP|สำรอง/.test(x.l.label)),folder=got.find(x=>!x.ref.file);
   if(!files.length&&!folder)return null;
-  const box=el('div','media'),show=all?files:files.slice(0,files.length>6?5:6);
-  show.forEach(x=>box.append(thumb(x.l,x.ref)));
-  if(files.length>show.length){const a=el('a','thumb','ดูอีก '+(files.length-show.length));a.href=files[show.length].l.url;box.append(a)}
-  if(!files.length){const a=el('a','btn wideb','▶ ดูรูปและคลิปในโฟลเดอร์');a.href=folder.l.url;box.append(a)}
+  const box=el('div','media'),show=all?files:files.slice(0,files.length>3?2:3);
+  show.forEach(x=>box.append(thumb(w,x.l,x.ref)));
+  if(files.length>show.length){const a=el('a','thumb','+'+(files.length-show.length));a.href=files[show.length].l.url;box.append(a)}
+  if(!files.length){const a=el('a','btn wideb',spaced(folder.l.label));a.href=folder.l.url;box.append(a)}
   return box;
 }
 /* ตัวดูในหน้า: ‹ › ไล่ต่อไปทุกการ์ดตามลำดับบนจอ ลูกศรซ้ายขวาและ Esc ใช้ได้ ปุ่มย้อนกลับของ Chrome ก็ปิดได้ */
@@ -639,7 +652,7 @@ function openView(a){
   const art=a.closest('article');
   vlist=art?[...document.querySelectorAll('#list article')].flatMap(x=>{const w=works.find(w=>w.id===x.dataset.id);return w?viewables(w):[]}):[];
   vi=vlist.findIndex(x=>x.id===art?.dataset.id&&x.url===a.href);
-  if(vi<0){vlist=[{title:a.textContent.trim()||'ดูในหน้า',label:'',url:a.href}];vi=0}
+  if(vi<0){vlist=[{title:a.textContent.trim()||'ไฟล์ใน Drive',label:'',url:a.href}];vi=0}
   if($('view').hidden){try{history.pushState({mv:'view'},'')}catch(e){}}
   $('view').hidden=false;document.body.style.overflow='hidden';showView();$('vclose').focus();
 }
@@ -701,7 +714,7 @@ function render(){
     /* พร้อมโพสต์ = รูปที่ใส่ข้อความแล้ว หรือคลิปที่ใส่ซับแล้ว (field post บอกว่ามีอะไร); ติ๊ก "โพสต์แล้ว" แล้วย้ายลงล่าง */
     if(g==='post'||g==='checked')rows.sort((a,b)=>when(b)-when(a));
     if(g==='done'){const t=w=>Date.parse(view(w.id)?.posted)||0;rows.sort((a,b)=>t(b)-t(a))}
-    const h=el('h2');h.append(text(el('span'),name+' '+rows.length));const grid=el('div','grid');rows.forEach(w=>grid.append(card(w)));list.append(h,grid);
+    const h=el('h2');h.dataset.g=g;h.append(text(el('span'),name+' '+rows.length));const grid=el('div','grid');rows.forEach(w=>grid.append(card(w)));list.append(h,grid);
   });
   if(!shown.length)list.append(el('p','empty',!works.length?'ยังไม่มีงานในรายการ':!q&&!works.some(inChan)?'ยังไม่มีงานในช่องนี้':'ไม่มีงานที่ตรงกับตัวกรองนี้'));
   jumps();
