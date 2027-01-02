@@ -26,12 +26,12 @@ header button{font-size:.85rem;padding:6px 12px 9px;background:var(--cream)}
 #bg{position:fixed;inset:0;z-index:-1;overflow:hidden}
 #bg i{position:absolute;display:block}
 #bg .scene{inset:0;background:center bottom/cover no-repeat}
-.home #bg .scene{background-image:url(img/bg_home.webp)}
-.cny #bg .scene{background-image:url(img/bg_cny.webp)}
-.night #bg .scene{background-image:url(img/bg_night.webp)}
-.val #bg .scene{background-image:url(img/bg_val.webp)}
-.post #bg .scene{background-image:url(img/bg_post.webp)}
-@media (orientation:portrait){.home #bg .scene{background-image:url(img/bg_cny.webp)}.night #bg .scene{background-position:62% bottom}}
+.home #bg .scene{background-image:url(https://english.brightengmath.com/festival-fun-games/img/bg_home.webp)}
+.cny #bg .scene{background-image:url(https://english.brightengmath.com/festival-fun-games/img/bg_cny.webp)}
+.night #bg .scene{background-image:url(https://english.brightengmath.com/festival-fun-games/img/bg_night.webp)}
+.val #bg .scene{background-image:url(https://english.brightengmath.com/festival-fun-games/img/bg_val.webp)}
+.post #bg .scene{background-image:url(https://english.brightengmath.com/festival-fun-games/img/bg_post.webp)}
+@media (orientation:portrait){.home #bg .scene{background-image:url(https://english.brightengmath.com/festival-fun-games/img/bg_cny.webp)}.night #bg .scene{background-position:62% bottom}}
 #bg .tw{width:6px;height:6px;background:#FFF1B8;transform:rotate(45deg);animation:tw 2.4s ease-in-out infinite}
 @keyframes tw{50%{opacity:.25;transform:rotate(45deg) scale(.6)}}
 #bg .hang{top:-6px;transform-origin:50% 0;animation:swing 4.5s ease-in-out infinite}
@@ -227,7 +227,7 @@ const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const app=$('#app');
 const store={get(k,d){try{const v=localStorage.getItem('bemfest2-'+k);return v===null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('bemfest2-'+k,JSON.stringify(v))}catch(e){}}};
 const S={level:store.get('level',1),mute:store.get('mute',false),stars:store.get('stars',{}),name:store.get('name','')};
-const src=n=>`img/${n}.webp`;
+const src=n=>`https://english.brightengmath.com/festival-fun-games/img/${n}.webp`;
 const img=(n,c='',a='')=>`<img src="${src(n)}" class="st ${c}" alt="${a}">`;
 const GAMES={angpao:{t:'Red Envelope Math',pic:'angpao_open',theme:'cny'},lantern:{t:'Sky Lanterns',pic:'skylantern',theme:'night'},
  match:{t:'Heart Match',pic:'heart',theme:'val'},card:{t:'Send a Valentine',pic:'mailbox',theme:'post'}};

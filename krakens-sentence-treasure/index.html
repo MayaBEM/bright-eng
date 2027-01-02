@@ -306,7 +306,7 @@ img.bgs{width:100%;height:100%;display:block;object-fit:cover;object-position:50
   <div class="bg" id="homeBg"></div>
   <div class="wrap">
     <div class="sign">
-      <img class="logo" src="img/logo.webp" alt="Bright EngMath">
+      <img class="logo" src="https://english.brightengmath.com/krakens-sentence-treasure/img/logo.webp" alt="Bright EngMath">
       <h1>Kraken's <span>Sentence</span> Treasure</h1>
       <p>Put the words in the right order, read the sentence out loud, and light a lantern for every sentence you get right. 10 sets, from Grade 1 to Grade 3.</p>
       <label class="lbl" for="nm">Your name</label>
@@ -324,14 +324,14 @@ img.bgs{width:100%;height:100%;display:block;object-fit:cover;object-position:50
 
 <section id="map" class="screen">
   <div class="bg" id="mapBg"></div>
-  <div class="bar"><img class="logo" src="img/logo.webp" alt="Bright EngMath"><div class="ttl">Choose a set<small id="mapWho"></small></div>
+  <div class="bar"><img class="logo" src="https://english.brightengmath.com/krakens-sentence-treasure/img/logo.webp" alt="Bright EngMath"><div class="ttl">Choose a set<small id="mapWho"></small></div>
     <button class="ib" id="mapHome" aria-label="Home"></button><button class="ib muteBtn" aria-label="Sound"></button><button class="ib penBtn" aria-label="Pen"></button><button class="ib fsBtn" aria-label="Fullscreen"></button></div>
   <div class="body" id="mapBody"></div>
 </section>
 
 <section id="play" class="screen">
   <div class="bg" id="playBg"></div>
-  <div class="bar"><img class="logo" src="img/logo.webp" alt="Bright EngMath"><div class="ttl" id="playTtl"></div>
+  <div class="bar"><img class="logo" src="https://english.brightengmath.com/krakens-sentence-treasure/img/logo.webp" alt="Bright EngMath"><div class="ttl" id="playTtl"></div>
     <button class="ib" id="playMap" aria-label="Back to sets"></button><button class="ib muteBtn" aria-label="Sound"></button><button class="ib penBtn" aria-label="Pen"></button><button class="ib fsBtn" aria-label="Fullscreen"></button></div>
   <div class="stage">
     <div class="kcol"><div class="bubble" id="bub"></div><div id="playKr" style="display:contents"></div></div>
@@ -358,7 +358,7 @@ img.bgs{width:100%;height:100%;display:block;object-fit:cover;object-position:50
 
 <section id="result" class="screen">
   <div class="bg" id="resBg"></div>
-  <div class="bar"><img class="logo" src="img/logo.webp" alt="Bright EngMath"><div class="ttl">Set complete!<small>Take a screenshot and send it to your teacher</small></div>
+  <div class="bar"><img class="logo" src="https://english.brightengmath.com/krakens-sentence-treasure/img/logo.webp" alt="Bright EngMath"><div class="ttl">Set complete!<small>Take a screenshot and send it to your teacher</small></div>
     <button class="ib muteBtn" aria-label="Sound"></button><button class="ib penBtn" aria-label="Pen"></button><button class="ib fsBtn" aria-label="Fullscreen"></button></div>
   <div class="body">
     <div class="score" id="card"></div>
@@ -373,7 +373,7 @@ img.bgs{width:100%;height:100%;display:block;object-fit:cover;object-position:50
 
 <section id="ward" class="screen">
   <div class="bg" id="wardBg"></div>
-  <div class="bar"><img class="logo" src="img/logo.webp" alt="Bright EngMath"><div class="ttl">Kraken's Wardrobe<small>Finish a set to win a new outfit</small></div>
+  <div class="bar"><img class="logo" src="https://english.brightengmath.com/krakens-sentence-treasure/img/logo.webp" alt="Bright EngMath"><div class="ttl">Kraken's Wardrobe<small>Finish a set to win a new outfit</small></div>
     <button class="ib" id="wardHome" aria-label="Home"></button><button class="ib penBtn" aria-label="Pen"></button><button class="ib fsBtn" aria-label="Fullscreen"></button></div>
   <div class="body"><div class="wk" id="wardKr"></div><div class="list"><h2>Dress up Kraken</h2><p>Tap an outfit you have won. Kraken wears it on the home screen.</p><div class="outs" id="outs"></div></div></div>
 </section>
@@ -427,7 +427,7 @@ const IC={
 /* ---------- Kraken: one Canva picture per outfit, 2 poses (n = normal, h = cheer) ---------- */
 function kraken(fit,mood,extra){
   const f=fit||"base",p=mood==="happy"?"h":"n";
-  return `<span class="kr ${mood||""} ${extra||""}" role="img" aria-label="Kraken"><img class="bob" src="img/k_${f}_${p}.webp" alt="" draggable="false"></span>`;
+  return `<span class="kr ${mood||""} ${extra||""}" role="img" aria-label="Kraken"><img class="bob" src="https://english.brightengmath.com/krakens-sentence-treasure/img/k_${f}_${p}.webp" alt="" draggable="false"></span>`;
 }
 function suckers(){}
 const putKr=(el,fit,mood,extra)=>{el.innerHTML=kraken(fit,mood,extra)};
@@ -437,10 +437,10 @@ hasInk();window.addEventListener("load",()=>{hasInk();setTimeout(hasInk,600)});
 document.addEventListener("click",e=>{if(e.target.closest(".penBtn")&&window.__bemInk){SFX.tap();window.__bemInk.open()}});
 document.addEventListener("click",e=>{const k=e.target.closest&&e.target.closest(".kr");if(!k||k.closest(".out"))return;k.classList.remove("poke");void k.offsetWidth;k.classList.add("poke");setTimeout(()=>k.classList.remove("poke"),800)});
 /* preload outfit pictures so the cheer pose shows at once */
-(()=>{const l=["base"].concat(["sailor","swim","pirate","explorer","crown","hardhat","beanie","headlamp","captain","party"]);l.forEach(f=>["n","h"].forEach(p=>{const i=new Image();i.src=`img/k_${f}_${p}.webp`}))})();
+(()=>{const l=["base"].concat(["sailor","swim","pirate","explorer","crown","hardhat","beanie","headlamp","captain","party"]);l.forEach(f=>["n","h"].forEach(p=>{const i=new Image();i.src=`https://english.brightengmath.com/krakens-sentence-treasure/img/k_${f}_${p}.webp`}))})();
 
 /* ---------- scenes (pictures made in Canva) ---------- */
-function scene(i,mode){return `<img class="bgs" src="img/${mode==="thumb"?"t":"bg"}${i+1}.jpg" alt="" draggable="false">`}
+function scene(i,mode){return `<img class="bgs" src="https://english.brightengmath.com/krakens-sentence-treasure/img/${mode==="thumb"?"t":"bg"}${i+1}.jpg" alt="" draggable="false">`}
 const setBg=(el,i,m)=>{el.innerHTML=scene(i,m)};
 
 /* ---------- sound ---------- */
@@ -535,7 +535,7 @@ function start(i){
   $("playTtl").innerHTML=`Set ${i+1}: ${esc(SETS[i].name)}<small>Grade ${SETS[i].g}</small>`;
   question();
 }
-const LAN=(c)=>`<span class="ln ${c}"><i class="fl"></i><img src="img/lantern.webp" alt="" draggable="false"></span>`;
+const LAN=(c)=>`<span class="ln ${c}"><i class="fl"></i><img src="https://english.brightengmath.com/krakens-sentence-treasure/img/lantern.webp" alt="" draggable="false"></span>`;
 function pearls(){const st=SETS[G.i],nw=G.lit;G.lit=-1;const n=st.s.filter((_,k)=>G.res[k]&&G.res[k].pts).length;
   $("pearls").className="lns"+(n===st.s.length?" all":"");
   $("pearls").innerHTML=st.s.map((_,k)=>{const r=G.res[k];const pend=k===G.pend;return LAN(`${r&&!pend?(r.pts?"lit":"miss"):""} ${k===G.q&&!r?"cur":""} ${k===nw?"new":""}`)}).join("")}
@@ -635,7 +635,7 @@ function finish(){
   save();SFX.win();
   const now=new Date();const when=now.toLocaleDateString("en-US",{weekday:"short",month:"short",day:"numeric",year:"numeric"});const time=now.toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit"});
   setBg($("resBg"),G.i);scr("result");$("result").querySelector(".body").scrollTop=0;
-  $("card").innerHTML=`<div class="top"><img src="img/logo.webp" alt="Bright EngMath"><span>Kraken's Sentence Treasure</span></div>
+  $("card").innerHTML=`<div class="top"><img src="https://english.brightengmath.com/krakens-sentence-treasure/img/logo.webp" alt="Bright EngMath"><span>Kraken's Sentence Treasure</span></div>
    <div class="who"></div><div class="pts"><b>${sc}/${n}</b><small>correct</small></div>
    <div class="set">Set ${k}: ${esc(st.name)}, Grade ${st.g}</div>
    <div class="sk"><span class="stars">${[1,2,3].map(j=>IC.star(stars>=j)).join("")}</span></div>
@@ -671,6 +671,6 @@ $("wardHome").onclick=()=>{SFX.back();home()};
 setIcons();home();
 }
 </script>
-<script src="bem-ink.js?v=8b" defer></script>
+<script src="https://english.brightengmath.com/krakens-sentence-treasure/bem-ink.js?v=8b" defer></script>
 </body>
 </html>
